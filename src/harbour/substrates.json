@@ -1,0 +1,152 @@
+[
+  {
+    "layer": 0,
+    "asset": "asphalt_02",
+    "widthMetres": 3.0,
+    "source": "https://polyhaven.com/a/asphalt_02",
+    "license": "CC0-1.0",
+    "credit": "Rob Tuytel",
+    "inputs": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",
+        "bytes": 731707,
+        "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+        "bytes": 1240122,
+        "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+      },
+      "Rough": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_rough_1k.jpg",
+        "bytes": 544032,
+        "sha256": "70ba3edc65525eb4dc366cf010ca7ae0bd34e0251ff0225c2dad627a873d0712"
+      },
+      "AO": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_ao_1k.jpg",
+        "bytes": 533336,
+        "sha256": "c7397b4187c53203592c68d1d52ce92cc42981c2154b15b9a685f2b5205a260d"
+      }
+    }
+  },
+  {
+    "layer": 1,
+    "asset": "brushed_concrete",
+    "widthMetres": 2.5,
+    "source": "https://polyhaven.com/a/brushed_concrete",
+    "license": "CC0-1.0",
+    "credit": "Dimitrios Savva (photography), Dario Barresi (processing)",
+    "inputs": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_diff_1k.jpg",
+        "bytes": 847278,
+        "sha256": "4054ed6eb65cd063356ffb4a88706b7d7b78c5435051c48bf0ee64290f04bc8c"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_nor_gl_1k.jpg",
+        "bytes": 849228,
+        "sha256": "f4953a881f34627cefcc22f780d392314635e31bb41f75cf3888a5af55c21820"
+      },
+      "Rough": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_rough_1k.jpg",
+        "bytes": 701983,
+        "sha256": "24da5e4c3d17b7db1b4764b3cd1fd5c5680c27ef2c86e0d6a312f74d2d0599bd"
+      },
+      "AO": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_ao_1k.jpg",
+        "bytes": 712409,
+        "sha256": "51ed0cb1d84629722d84df7c46e5832273f5a552e27326b8d304eb5582bd05f2"
+      }
+    }
+  },
+  {
+    "layer": 2,
+    "asset": "granite_tile",
+    "widthMetres": 2.3,
+    "source": "https://polyhaven.com/a/granite_tile",
+    "license": "CC0-1.0",
+    "credit": "Charlotte Baglioni",
+    "inputs": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile/granite_tile_diff_1k.jpg",
+        "bytes": 676597,
+        "sha256": "9df48b66055588708d446e69f37ea6146b8d5d3df54cd1ff088ec688acdca95c"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile/granite_tile_nor_gl_1k.jpg",
+        "bytes": 592362,
+        "sha256": "bb9a122e0a1171c52458fc9ac82f588f4e100f1f7b461cc15028bed1c63fe961"
+      },
+      "Rough": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile/granite_tile_rough_1k.jpg",
+        "bytes": 674755,
+        "sha256": "0bb28aebdb75b850714f936bfb180ffcbb6607342f925ad27f0bfcb5a31ca8de"
+      },
+      "AO": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile/granite_tile_ao_1k.jpg",
+        "bytes": 456910,
+        "sha256": "0c780df8928f5462ae0d721a76788b86062d13871618f36b7dc3a9d7664984df"
+      }
+    }
+  },
+  {
+    "layer": 3,
+    "asset": "precast_stone_paving",
+    "widthMetres": 2.24,
+    "source": "https://polyhaven.com/a/precast_stone_paving",
+    "license": "CC0-1.0",
+    "credit": "Dimitrios Savva",
+    "inputs": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/precast_stone_paving/precast_stone_paving_diff_1k.jpg",
+        "bytes": 706920,
+        "sha256": "83d6110f02fa32fe61fd3f74fe511eb72db63e1aa1699754b9dc9b40071717df"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/precast_stone_paving/precast_stone_paving_nor_gl_1k.jpg",
+        "bytes": 715203,
+        "sha256": "24af97032098a5dee5a043cb517ea49e862abc486f41cbc1bc225007bb55d4f2"
+      },
+      "Rough": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/precast_stone_paving/precast_stone_paving_rough_1k.jpg",
+        "bytes": 431909,
+        "sha256": "423ca939c6d8a5a43637f5ba5725ffee04cf69df1980b6faaaa0c14411d8720b"
+      },
+      "AO": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/precast_stone_paving/precast_stone_paving_ao_1k.jpg",
+        "bytes": 633382,
+        "sha256": "38158c7488ae1c49ad6c0fa1f0feb65fea718ad45c04fb893297d7cc92431256"
+      }
+    }
+  },
+  {
+    "layer": 4,
+    "asset": "bark_brown_01",
+    "widthMetres": 1.0,
+    "source": "https://polyhaven.com/a/bark_brown_01",
+    "license": "CC0-1.0",
+    "credit": "Rob Tuytel",
+    "inputs": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_diff_1k.jpg",
+        "bytes": 729893,
+        "sha256": "4213441aebcb72b9911f5a860e9ce74a61a8f6ce3b9c23d1f204173e7e7f6066"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_nor_gl_1k.jpg",
+        "bytes": 1226534,
+        "sha256": "9d1537b3429579436a62890bb7c5050a0172a15ce768787eacde81c5ccefc9cc"
+      },
+      "Rough": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_rough_1k.jpg",
+        "bytes": 201307,
+        "sha256": "4e7f62508cf77faebfeee15ffb571ff02c45c18d5174aa19fcb8b98506359c5c"
+      },
+      "AO": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_ao_1k.jpg",
+        "bytes": 536964,
+        "sha256": "665069474c3a28d170bbdaf508a8e88c5bfa3fe3823716280038ad2d0c81a198"
+      }
+    }
+  }
+]

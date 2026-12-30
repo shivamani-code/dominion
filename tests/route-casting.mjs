@@ -1,0 +1,60 @@
+// Reticle, native button chords and world-state evidence. The only use of
+// __doom is to read the loaded scene, never to trigger actions or move actors.
+export default async function run({page,report,tap,held,cast,choose,aimAt,dragLook,until,first,check,snap,stamp,reset,wait,pts,state,beginCapture,endCapture,gpu,rival,leftBegin,leftEnd,d2,d3}){
+ const trace=(s)=>s.sandbox.bolt?.beam;
+ const post=[4.34,1.395,-19.026],rivalAt=[9,1.25,-14];
+ const pose=(s)=>s.stance;
+ const base=(await pts()).filter(p=>p.role&&p.center);
+ const support=base.find(p=>d3(p.center,post)<.18);
+ if(!support)throw Error('Missing authored stop');
+ const control=base.find(p=>d3(p.center,[-8.12,1.4,6.2])<.2);
+ report.source={post:support.id,control:control?.id};
+ await aimAt(post);await choose(1);await beginCapture('precision');
+ await leftBegin();await wait(247);const draw=await snap();await leftEnd();
+ await wait(132);const flight=await stamp('free-bolt');
+ const landed=await until(s=>s.sandbox.lastCast?.targetHit,1800);await wait(110);await stamp('bolt-hit');
+ check('bolt',!trace(draw)&&landed.sandbox.lastCast?.targetHit&&d3(landed.sandbox.lastCast.target,post)<.28&&landed.sandbox.casts===1);
+ const loose=(await pts()).filter(p=>p.loose);
+ check('releasedPost',loose.some(p=>p.id===support.id));
+ report.released=loose.map(p=>p.id);
+ await choose(3);await aimAt([5,.5,-19.1]);await leftBegin();await wait(1680);
+ const bound=await stamp('bound');await tap('r');await dragLook(170,-85);await wait(620);await stamp('turned');await leftEnd();
+ await wait(460);const thrown=await stamp('throw');await endCapture();
+ check('reuse',bound.destruction.capturedIds?.some(id=>report.released.includes(id))&&thrown.sandbox.throws===1);
+ await reset();await aimAt(post);await choose(1);
+ await beginCapture('sustained');await leftBegin();await wait(216);await stamp('draw');
+ const active=await until(s=>trace(s)?.hit,1700);
+ await stamp('beam');await wait(630);const hot=await stamp('channel');
+ await dragLook(188,-160);await wait(260);const aimed=await stamp('sweep');
+ await leftEnd();await wait(70);await stamp('release');await wait(590);const rest=await stamp('recover');await endCapture();
+ const beam=trace(active);
+ check('palm',beam&&d3(beam.start,pose(active).right.wrist)<.022&&pose(active).right.alignment>.65);
+ check('measured',beam&&d3(beam.point,post)<.35&&hot.sandbox.bolt.beamHits>=3&&hot.combat.energy<95);
+ check('steering',trace(aimed)&&beam&&d3(beam.point,trace(aimed).point)>2&&d3(active.forward,aimed.forward)>.25);
+ check('recovery',!trace(rest)&&!rest.sandbox.active&&pose(rest).slot===0&&rest.sandbox.casts===1);
+ const current=await pts();
+ check('unchanged',!!control&&current.some(p=>p.id===control.id&&!p.loose&&d3(p.position,control.position)<.01));
+ await gpu('channel');
+ await reset();await aimAt(rivalAt);await tap('x');await choose(1);
+ await leftBegin();const target=await until(s=>s.sandbox.bolt.beamActorHits>=3,1600);await stamp('engage');
+ await dragLook(-252,-160);await wait(180);const miss=await snap();await wait(510);const continued=await stamp('miss');
+ await leftEnd();
+ check('actor',target.combat.enemyHealth<95&&target.sandbox.bolt.beamActorHits>0);
+ check('negative',!!trace(continued)&&!trace(continued).actor&&continued.combat.enemyHealth===miss.combat.enemyHealth&&continued.sandbox.bolt.beamActorHits===miss.sandbox.bolt.beamActorHits);
+ await reset();await aimAt(rivalAt);await tap('x');await choose(2);await leftBegin();await wait(600);const panel=await stamp('guard');
+ const guarded=await until(s=>s.sandbox.barrierBlocks>0,4100);await stamp('interception');await leftEnd();await wait(720);const fade=await stamp('fade');
+ check('front',guarded.sandbox.barrierBlocks===1&&guarded.combat.health===100&&guarded.sandbox.storedEnergy===0);
+ if(panel.worldVFX)check('fade',panel.worldVFX.barrier&&!fade.worldVFX.barrier);
+ await reset();await aimAt([-8,1,-1]);await tap('x');await choose(2);await leftBegin();const rear=await until(s=>s.combat.health<100,4400);await stamp('rear');await leftEnd();
+ check('rear',rear.combat.health<100&&!rear.sandbox.barrierBlocks);
+ await reset();await choose(4);await leftBegin();await wait(830);const empty=await stamp('reserve-empty');await leftEnd();check('empty',empty.sandbox.storedEnergy===0&&!empty.sandbox.absorbed);
+ await reset();await held(['a'],1150);await tap('f');await held(['Space'],1130);await wait(220);await aimAt([7,1.2,-20]);
+ await beginCapture('air');await choose(1);await leftBegin();await wait(710);const high=await stamp('air');
+ await held(['a'],580);const strafed=await stamp('air-moving');await leftEnd();await wait(450);await endCapture();
+ check('airborne',high.flying&&strafed.flying&&!!trace(high)&&!!trace(strafed)&&d3(high.position,strafed.position)>.5);
+ check('airPalm',trace(strafed)&&d3(trace(strafed).start,pose(strafed).right.wrist)<.022);
+ const lengths=Object.values(report.snapshots).flatMap(s=>['left','right'].map(k=>[s.stance[k].upper/s0(k).upper,s.stance[k].lower/s0(k).lower])).flat();
+ function s0(k){return first.stance[k]}
+ report.boneLengthRatios=[Math.min(...lengths),Math.max(...lengths)];
+ check('rig',lengths.every(t=>Math.abs(t-1)<.001));
+}

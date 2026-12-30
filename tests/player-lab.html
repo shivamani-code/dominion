@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body style="margin:0">
+<canvas id="c" style="display:block;width:100vw;height:100vh"></canvas>
+<script type="module">
+import {Scene,PerspectiveCamera,Box3,Vector3} from 'three';
+import {createPlayer} from '/src/player.ts';
+const scene=new Scene(), camera=new PerspectiveCamera(55,16/9,.1,180), canvas=document.querySelector('#c');
+const boxes=[new Box3(new Vector3(-3,0,-4),new Vector3(3,3,0))];
+const p=await createPlayer(scene,camera,canvas,new Vector3(0,0,8),()=>boxes);
+window.lab={p,camera,step:(frames)=>{for(let i=0;i<frames;i++)p.update(1/60);},snapshot:()=>({p:p.position.toArray(),f:p.forward.toArray(),air:p.flying(),loaded:p.loaded(),assetError:p.assetError(),camera:camera.position.toArray()})};
+</script></body></html>

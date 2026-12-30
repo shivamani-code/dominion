@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import * as T from 'three';import {createCameraFeel} from '../evaluation/camera-source-impact-review/src/camera-feel.ts';
+const v=(...a)=>new T.Vector3(...a),at=v(0,0,0),dir=v(0,0,-1),dt=1/60,report={checks:{},scenarios:{}};
+function camera(mode='full',world=true){const c=new T.PerspectiveCamera(world?66:62,16/9,.07,365),f=createCameraFeel(mode,world);c.position.set(.78,1.7,5.15);c.lookAt(c.position.clone().add(dir));c.updateMatrixWorld(true);f.motion({position:at,forward:dir,grounded:true,flying:false,dt});f.prepare(c,dt);return{c,f}};
+function event(override={}){return {position:v(1.8,1.1,-1.7),normal:v(0,1,0),material:'concrete',energy:1,kind:'contact',size:3.8,fractured:true,groundedContact:true,source:{id:'true-source-cell',cause:'lost-support',proxyMass:7.8,structural:true},contact:{force:720,speed:1.2,grounded:true,phase:'impact'},...override}}
+function frame(o,dt=1/60,paused=false,position=at){
+ const orig=o.c.position.clone(),q=o.c.quaternion.clone(),view=o.f.prepare(o.c,dt,0,paused);const rc=new T.Raycaster();rc.setFromCamera({x:0,y:0},view);
+ const s=o.f.stats();assert.ok(orig.equals(o.c.position)&&q.equals(o.c.quaternion));assert.ok(rc.ray.origin.distanceTo(orig)<1e-10&&rc.ray.direction.dot(o.c.getWorldDirection(v()))>1-1e-12);
+ return {fov:view.fov,roll:s.rollDeg,...s.destructionFeedback,aimDot:s.aimRayDot,aimOriginDelta:s.aimOriginDelta};
+}
+function run(events,mode='full',frames=120,elapsed=dt){const o=camera(mode);for(const e of events)o.f.sourceImpact(e,at,dir);const rows=[];for(let i=0;i<frames;i++)rows.push(frame(o,elapsed));return {o,rows,peakRoll:Math.max(...rows.map(x=>Math.abs(x.roll))),peakFov:Math.max(...rows.map(x=>Math.abs(x.fov-66))),maxCollapse:Math.max(...rows.map(x=>x.collapse)),maxTransient:Math.max(...rows.map(x=>x.transient)),terminal:rows.at(-1),peakRaw:o.f.stats().destructionFeedback}};
+const record=(r)=>({peakRoll:r.peakRoll,peakFovDelta:r.peakFov,collapse:r.maxCollapse,transient:r.maxTransient,terminalRoll:r.terminal.roll,terminalFov:r.terminal.fov,stats:r.peakRaw,at0:r.rows[0],at300ms:r.rows[17]});
+const check=(name,value)=>{report.checks[name]=!!value;if(!value)console.error('FAIL '+name)};
+const idle=run([]);check('idleIsAbsolutelyStable',idle.peakRoll===0&&idle.peakFov===0&&idle.peakRaw.sourceEvents===0);
+const near=run([event()]),far=run([event({position:v(30,0,-30)})]),middle=run([event({position:v(13,1.1,0)})]),air=run([event({position:v(1.8,45,-1.7)})]);
+report.scenarios.near=record(near);report.scenarios.middle=record(middle);report.scenarios.far=record(far);
+check('heavyNearVsDistant',near.peakRoll>.78&&near.peakFov>.80&&near.peakRoll>middle.peakRoll*2&&far.peakRoll===0&&air.peakRoll===0);
+const highSign=near.rows.slice(0,15).map(x=>Math.sign(x.transientRollDeg));
+check('fastVibrationSlowWeightedFollowThrough',highSign.some(x=>x<0)&&highSign.some(x=>x>0)&&near.rows[17].collapse>.09&&near.rows[17].collapse>near.rows[17].transient*4&&near.rows[17].transient<.025);
+check('decaysToStableLens',near.terminal.roll<.003&&Math.abs(near.terminal.roll)<.003&&Math.abs(near.terminal.fov-66)<.003);
+const weak=run([event({contact:{force:2.5,speed:0,grounded:true,phase:'settling'},energy:.014})]);
+const smaller=run([event({size:.55,source:{id:'small-source',cause:'direct',proxyMass:.12,structural:false},contact:{force:45,speed:2,grounded:true,phase:'impact'},energy:.25,material:'metal',fractured:false})]);
+const lowerForce=run([event({contact:{force:12,speed:0,grounded:true,phase:'impact'}})]);
+report.scenarios.small=record(smaller);report.scenarios.lowForceSameNormalizedEnergy=record(lowerForce);check('noWeakSupportQuake',weak.peakRoll===0&&weak.peakRaw.sourceEvents===0);check('physicalForceAndMassModulate',near.peakRoll>2*smaller.peakRoll&&near.peakRoll>lowerForce.peakRoll*2);
+const support=run([event({kind:'release',energy:.12,contact:undefined,source:{id:'actual-bearing-loss',cause:'lost-support',proxyMass:7.8,releaseSpeed:0,structural:true}})]);
+const direct=run([event({kind:'release',contact:undefined,source:{id:'actual-direct',cause:'direct',proxyMass:7.8,releaseSpeed:10,structural:true}})]);
+const bind=run([event({kind:'release',contact:undefined,source:{id:'actual-field',cause:'field',proxyMass:7.8,releaseSpeed:10,structural:true}})]);
+const settling=run([event({contact:{force:720,speed:.12,grounded:true,phase:'settling'}})]);
+report.scenarios.support=record(support);report.scenarios.direct=record(direct);report.scenarios.settling=record(settling); 
+check('supportLossNoFakeInitialKick',support.maxTransient===0&&support.maxCollapse>.08&&direct.maxTransient>.25&&support.peakRoll<near.peakRoll*.55&&support.peakRaw.supportLossEvents===1);
+check('gentleManipulationAndSettlingAreNotNewMajorBlasts',bind.peakRoll<direct.peakRoll*.55&&settling.maxTransient<near.maxTransient*.6&&settling.maxCollapse<near.maxCollapse*.8);
+const duplicate=run(Array.from({length:100},()=>event())),many=run(Array.from({length:88},(_,i)=>event({source:{id:'real-piece-'+i,cause:'lost-support',proxyMass:7.8,structural:true}})));
+report.scenarios.duplicate=record(duplicate);report.scenarios.eightyEightDistinct=record(many);
+check('sameBodyReportsCoalesce',Math.abs(duplicate.peakRoll-near.peakRoll)<1e-9&&duplicate.rows[0].distinctSourcesLastFrame===1);
+check('manyBodyImpulseSaturates',many.peakRoll<=2.2&&many.peakFov<=2.65&&many.maxTransient<=1&&many.maxCollapse<=1&&many.rows[0].distinctSourcesLastFrame<=32);
+const reduced=run([event()],'reduced'),off=run([event()],'off');
+report.scenarios.reduced=record(reduced);check('reducedMotionAndOff',reduced.peakRoll<near.peakRoll*.28&&reduced.peakFov<near.peakFov*.32&&off.peakRoll===0&&off.peakFov===0&&off.peakRaw.sourceEvents===0);
+const p=camera();p.f.sourceImpact(event(),at,dir);frame(p);const pause=frame(p,dt,true);const resume=frame(p);
+p.f.sourceImpact(event(),at,dir);frame(p);p.f.reset();const reset=frame(p);
+p.f.motion({position:at,forward:dir,grounded:true,flying:false,dt});frame(p);p.f.sourceImpact(event(),at,dir);frame(p);p.f.motion({position:v(100,0,100),forward:dir,grounded:true,flying:false,dt});const teleport=frame(p);
+check('pauseResetAndDiscontinuityClearShake',pause.renderSourceRollDeg===0&&pause.renderSourceFovDeg===0&&resume.renderSourceRollDeg===0&&reset.sourceEvents===0&&reset.renderSourceRollDeg===0&&teleport.renderSourceRollDeg===0&&teleport.renderSourceFovDeg===0);
+const left=run([event({position:v(-1.8,1.1,-1.7)})]);check('actualBearingAndAimPreserved',Math.sign(left.rows[0].roll)!==Math.sign(near.rows[0].roll)&&[...near.rows,...many.rows,...reduced.rows].every(x=>x.aimOriginDelta===0&&x.aimDot>1-1e-12));
+const lowFps=run([event()], 'full',80,1/37);report.scenarios.nativeRateCPU37FPS=record(lowFps);check('boundedAtObservedMediumFramerate',lowFps.peakRoll>.6&&lowFps.peakRoll<=2.2&&Math.abs(lowFps.terminal.roll)<.003);
+fs.writeFileSync('docs/qa-town10-world/source-collapse-camera-cpu.json',JSON.stringify(report,null,2));
+console.log(JSON.stringify({checks:report.checks,measurements:Object.fromEntries(Object.entries(report.scenarios).map(([k,r])=>[k,{peakRoll:r.peakRoll,peakFovDelta:r.peakFovDelta,collapse:r.collapse,transient:r.transient}]))},null,2));
+if(Object.values(report.checks).some(x=>!x))process.exitCode=1;

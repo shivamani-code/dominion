@@ -1,0 +1,75 @@
+{
+  "source": "synthetic test fixture",
+  "mode": "auto",
+  "browser": "159.0.8154.113",
+  "pre": {
+    "state": {
+      "stats": {
+        "pieces": 18,
+        "active": 0,
+        "destroyed": 0,
+        "backend": "three-avbd 0.3 / WebGPU"
+      },
+      "mat": true,
+      "moved": 0,
+      "restored": true,
+      "originalPanelVisible": true,
+      "colliderCount": 18
+    },
+    "names": [
+      "Authored-like fixture chair 0",
+      "Authored-like fixture chair 1",
+      "Authored-like fixture chair 2"
+    ],
+    "miss": 0,
+    "panel": {
+      "chips": 15,
+      "materialMatch": true,
+      "uv": true
+    }
+  },
+  "hit": 11,
+  "after": {
+    "stats": {
+      "pieces": 18,
+      "active": 1,
+      "destroyed": 11,
+      "backend": "three-avbd 0.3 / WebGPU"
+    },
+    "mat": true,
+    "moved": 3,
+    "restored": false,
+    "originalPanelVisible": false,
+    "colliderCount": 7
+  },
+  "reset": {
+    "stats": {
+      "pieces": 18,
+      "active": 0,
+      "destroyed": 0,
+      "backend": "three-avbd 0.3 / WebGPU"
+    },
+    "mat": true,
+    "moved": 0,
+    "restored": true,
+    "originalPanelVisible": true,
+    "colliderCount": 18
+  },
+  "repeat": 11,
+  "total": {
+    "stats": {
+      "pieces": 18,
+      "active": 18,
+      "destroyed": 18,
+      "backend": "three-avbd 0.3 / WebGPU"
+    },
+    "mat": true,
+    "moved": 0,
+    "restored": false,
+    "originalPanelVisible": false,
+    "colliderCount": 0
+  },
+  "msgs": [
+    "warning: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127"
+  ]
+}

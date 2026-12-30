@@ -1,0 +1,25 @@
+import * as T from 'three';
+import assert from 'node:assert/strict';
+import {createApparitionVisual} from '../src/apparition-visual.ts';
+const root=new T.Group(),x=createApparitionVisual(root),camera=new T.PerspectiveCamera();
+camera.position.set(0,3,-5);camera.lookAt(0,1,0);camera.updateMatrixWorld();
+const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+const hold={feet:v(0,.03,0),forward:v(0,0,1),progress:.8};
+for(let i=0;i<16;i++)x.update(1/60,camera,[],hold,undefined);
+const charge=x.stats();assert(charge.apparitionCharging===3&&charge.apparitionFigures===3);
+const live=[0,-1,1].map(lane=>({lane,pos:v(lane,.035,2),dir:v(0,0,1),age:.32,trail:[v(lane,.035,1),v(lane,.035,.4)]}));
+for(let i=0;i<20;i++)x.update(1/60,camera,live,undefined,undefined);
+const travel=x.stats();assert.equal(travel.apparitionTraveling,3);assert(travel.apparitionFigures>=3);
+assert(travel.apparitionTriangles>1000&&travel.apparitionFog<=150);
+const skin=root.children[0].children[0],g=skin.geometry,p=g.getAttribute('position'),index=g.getIndex();
+const vertBounds=new T.Box3(),scratch=v();
+for(let i=0;i<g.drawRange.count;i++){scratch.fromBufferAttribute(p,index.getX(i));assert(Number.isFinite(scratch.x+scratch.y+scratch.z));vertBounds.expandByPoint(scratch)}
+assert(vertBounds.min.y>=.02&&vertBounds.max.y>1.5&&vertBounds.max.y<2.1);
+x.cue({apparitionVictim:'restrained',point:v(0,.035,5)});for(let i=0;i<24;i++)x.update(1/60,camera,[],undefined,{kind:'surge',base:v(0,1.3,5),ground:.035,age:.4});
+const grasp=x.stats();assert(grasp.apparitionContacts===1&&grasp.apparitionGrasping===3);
+x.cue({apparitionVictim:'defeated',point:v(0,.035,5)});for(let i=0;i<20;i++)x.update(1/60,camera,[],undefined,undefined);
+assert(x.stats().apparitionDefeats===1);
+for(let i=0;i<100;i++)x.update(1/60,camera,[],undefined,undefined);
+const cleared=x.stats();assert(cleared.apparitionFigures===0&&cleared.apparitionFog===0);
+x.reset();assert.equal(x.stats().apparitionContacts,0);x.dispose();assert.equal(root.children.length,0);
+console.log(JSON.stringify({test:'CPU visual geometry and lifecycle only, synthetic inputs',charge,travel,grasp,cleared,travelY:[vertBounds.min.y,vertBounds.max.y]},null,2));

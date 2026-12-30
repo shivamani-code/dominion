@@ -1,0 +1,29 @@
+// Real WebGPU screenshots and normal UI inputs. The match camera hook is injected into THIS isolated test response only.
+import{chromium}from'playwright';import{mkdir,writeFile}from'node:fs/promises';import{freemem}from'node:os';
+const base=process.env.CITY_URL||'http://127.0.0.1:5216/', folder='docs/qa-city-times/'+(process.env.CITY_LABEL||'staged');
+await mkdir(folder,{recursive:true});const focus=process.env.CITY_FOCUS==='1';const url=base+'?map=town10&quality=medium&physics=cpu&feel=1&sandbox=1&world=1&mute=1'+(focus?'&time=evening':'');
+const r={url,utc:new Date().toISOString(),viewport:'1280x720 Medium',errors:[],warnings:[],modes:{},checks:{}};
+if(freemem()<2.5*1024**3)throw Error('Memory gate');let guard,browser;
+try{browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
+let lows=0;guard=setInterval(()=>{if(freemem()<800*1024**2)lows++;else lows=0;if(lows>=3)browser.close().catch(()=>{})},1500);
+const p=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});
+p.on('pageerror',e=>r.errors.push(String(e)));p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')r.warnings.push(m.type()+': '+m.text().slice(0,400))});
+await p.route('**/src/main.ts*',async route=>{const res=await route.fetch(),str=await res.text();const body=str.replace('renderer.render(scene, view)','renderer.render(scene, globalThis.__cityCamera || view)').replace('ready = true;',`Object.assign(globalThis,{__cityQA:{scene,renderer,T:THREE,camera,player}});ready = true;`);await route.fulfill({response:res,body})});
+await p.goto(url);await p.waitForFunction(()=>window.__doom?.snapshot().ready&&window.__cityQA,null,{timeout:150000});
+const snap=()=>p.evaluate(()=>__doom.snapshot());
+r.adapter=await p.evaluate(async()=>{const a=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});return {vendor:a.info.vendor,architecture:a.info.architecture,fallback:a.info.isFallbackAdapter}});console.log('ready',JSON.stringify(r.adapter));
+const original=await snap();const perf=()=>p.evaluate(()=>new Promise(resolve=>{let last;const a=[];function tick(t){if(last!==undefined)a.push(t-last);last=t;if(a.length<160)requestAnimationFrame(tick);else{const s=a.slice().sort((x,y)=>x-y);resolve({frames:a.length,fps:1000*a.length/a.reduce((x,y)=>x+y,0),p95:s[Math.ceil(a.length*.95)-1],over33:a.filter(x=>x>33.4).length})}}requestAnimationFrame(tick)}));
+for(const [i,time] of (focus?['evening','night']:['day','evening','night','morning']).entries()){
+ if(i){await p.keyboard.press('n');await p.waitForFunction(t=>__doom.snapshot().lighting.time===t&&document.querySelector('[data-action=time] b').textContent.toLowerCase()===t,time,{timeout:22000});}
+ await p.waitForTimeout(900);const a=await snap();const m=r.modes[time]={profile:a.lighting.time,sky:a.lighting.sky,solarDir:a.lighting.direction,city:a.cityNight,probe:a.cityFinish.probeBytes,timeButton:await p.locator('[data-action=time]').innerText(),position:a.position,colliders:a.destruction.exactColliders};
+ m.perf=await perf(); console.log(time,JSON.stringify({city:m.city,perf:m.perf}).slice(0,450));await p.screenshot({path:folder+'/'+time+'-game.jpg',type:'jpeg',quality:94});
+ for(const shot of ['street','portrait']){await p.evaluate(shot=>{const {scene,player,T}=__cityQA,pos=player.position;const c=new T.PerspectiveCamera(shot==='portrait'?32:57,16/9,.045,365);const face=new T.Vector3(0,0,1).applyQuaternion(scene.getObjectByName('DoomVisual').getWorldQuaternion(new T.Quaternion()));face.y=0;face.normalize();const side=new T.Vector3(face.z,0,-face.x);if(shot==='portrait'){c.position.copy(pos).addScaledVector(face,2.35).addScaledVector(side,.66);c.position.y+=1.62;c.lookAt(pos.x,pos.y+1.42,pos.z)}else{c.position.set(pos.x+1.3,pos.y+2.25,pos.z+2.6);c.lookAt(pos.x-17,pos.y+5,pos.z-24)}c.updateMatrixWorld();globalThis.__cityCamera=c;document.getElementById('app').children[1].style.visibility='hidden';},shot);await p.waitForTimeout(350);await p.screenshot({path:folder+'/'+time+'-'+shot+'.jpg',type:'jpeg',quality:94})}
+ await p.evaluate(()=>{delete globalThis.__cityCamera;document.getElementById('app').children[1].style.visibility=''});
+ r.checks[time]=a.lighting.time===time&&a.assetLoaded&&a.renderBackend==='WebGPU'&&a.cityNight.sourceSockets>0&&a.destruction.exactColliders===original.destruction.exactColliders&&Math.hypot(...a.position.map((v,i)=>v-original.position[i]))<.1;
+ if(time==='night'){
+   await p.keyboard.press('2');await p.mouse.move(650,350);await p.mouse.down();await p.waitForFunction(()=>__doom.snapshot().worldVFX.barrierVisual?.alpha>.9,null,{timeout:5000});await p.screenshot({path:folder+'/night-shield.jpg',type:'jpeg',quality:94});await p.mouse.up();await p.waitForTimeout(700);r.checks.nightShield=!((await snap()).sandbox.active);
+ }
+}
+if(!focus){await p.locator('[data-action=time]').click();await p.waitForFunction(()=>__doom.snapshot().lighting.time==='day'&&document.querySelector('[data-action=time] b').textContent==='Day',null,{timeout:22000});r.checks.cycleBack=(await snap()).cityFinish.probeBytes>0&&!(await snap()).cityNight.streetSpill;}
+r.checks.fixtureLighting=r.modes.night.city.activeLights>0&&r.modes.night.city.litRoomMaterials>0;r.checks.noPageErrors=r.errors.length===0;r.checks.physicalGPU=r.adapter.vendor==='nvidia'&&!r.adapter.fallback;
+}catch(e){r.failure=String(e);throw e}finally{clearInterval(guard);await browser?.close();await writeFile(folder+'/report.json',JSON.stringify(r,null,2));console.log(JSON.stringify({checks:r.checks,errors:r.errors,warnings:r.warnings.slice(0,8),failure:r.failure}))}if(!Object.values(r.checks).every(Boolean))process.exitCode=1;

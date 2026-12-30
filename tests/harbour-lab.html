@@ -1,0 +1,39 @@
+<!doctype html><html><head><link rel="icon" href="/favicon.svg"><title>Iron Covenant | City inspection</title><style>body{margin:0;overflow:hidden}</style></head><body><script type="module">
+import * as T from 'three';
+import {buildTown10Environment} from '../src/environment-town10.ts';
+import {loadTownDaylight,createTownDaylight,collectSurfaceTextures,configureTextureSampling} from '../src/lighting.ts';
+import {createCityNight} from '../src/city-night.ts';
+import {finishTownMaterials} from '../src/city-finish.ts';
+import {createCityDrawPackets} from '../src/city-draw-packets.ts';
+import {createTownRenderPass} from '../src/city-render-pass.ts';
+import {createImportedDestruction} from '../src/imported-destruction.ts';
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+const scene=new T.Scene(),hemi=new T.HemisphereLight(),sun=new T.DirectionalLight(),rim=new T.DirectionalLight();
+rim.position.set(30,15,-35);sun.castShadow=true;scene.add(hemi,sun,rim,sun.target);
+const q=new URLSearchParams(location.search),initial=q.get('time')||'day',light=createTownDaylight(scene,hemi,sun,rim,'world',initial);
+let time=initial;light.setQuality('medium');
+await loadTownDaylight(scene,'world',time);
+const env=await buildTown10Environment(scene),city=env.destructionOptions.city;
+const finish=await finishTownMaterials(scene,'medium',time),night=await createCityNight(scene,'medium',city);
+night.setTime(time);const packets=createCityDrawPackets(scene,env.root),pass=createTownRenderPass(scene,env.root);
+configureTextureSampling(collectSurfaceTextures(scene),renderer,'medium');
+window.stats=env.stats;
+let frame=0,D;
+window.captureView=async({eye,target,fov=62,tod=time,span,blast})=>{
+ if(time!==tod){time=tod;light.setTime(time);light.setQuality('medium');await loadTownDaylight(scene,'world',time);await finish.setTime(time);night.setTime(time)}
+ if(blast){D??=await createImportedDestruction(scene,env.destructionOptions);for(const [x,y,z,r,p] of blast)D.blast(new T.Vector3(x,y,z),r,p,new T.Vector3(0,-1,0));for(let i=0;i<125;i++)D.update(1/60)}
+ const ratio=innerWidth/innerHeight,w=span*ratio*.5,h=span*.5;
+ const cam=span?new T.OrthographicCamera(-w,w,h,-h,.01,1000):new T.PerspectiveCamera(fov,ratio,.07,env.harbour?1360:365);
+ cam.position.set(...eye);if(span)cam.up.set(0,0,-1);cam.lookAt(...target);cam.updateMatrixWorld(true);
+ const original=scene.fog;
+ renderer.toneMappingExposure=time==='night'?1.05:time==='morning'?.96:time==='evening'?1.0:.99;
+ frame+=12;light.follow(cam.position,cam.getWorldDirection(new T.Vector3()),frame,false,true);
+ if(span)scene.fog=null;night.update(cam.position,frame,cam.quaternion);packets.sync();
+ env.harbour?.setTime(time);env.harbour?.update(cam.position,frame);
+ const active=pass.begin(cam,cam.position);
+ try{renderer.render(scene,cam)}finally{if(active)pass.end();scene.fog=original}
+ return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,damage:D?.getStats().cityBuildings?.direct};
+};
+</script></body></html>

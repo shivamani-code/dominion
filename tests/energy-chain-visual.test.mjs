@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {createEnergyChainVisual} from '../src/energy-chain-visual.ts';
+import {soundMode} from '../src/energy-chain-sound.ts';
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+test('visual identity follows real absorption, channel, redirect and remote charge/contact cues; no fake hit or lingering pressure',()=>{
+ const g=new T.Group(),cam=new T.PerspectiveCamera(66,16/9,.07,290);cam.position.set(2,3,6);cam.lookAt(0,1,-7);cam.updateMatrixWorld();
+ const visual=createEnergyChainVisual(g),st=()=>visual.stats().energyChain,left=V(-.3,1.4,-.5),right=V(.3,1.2,-.5),hands={left,right},
+  frame={feet:V(),forward:V(0,0,-1),shots:[]},state={selected:4,active:true,progress:.5,storedEnergy:0};
+ visual.update(.016,cam,state,hands,frame);assert.equal(st().phase,'catch-ready');assert.equal(st().absorbContacts,0);assert.equal(st().activeSprites,1);
+ const collision=V(0,1.5,-2);assert.ok(visual.cue({slot:4,kind:'absorb',point:collision,direction:V(0,0,1),radius:1.7,strength:13}));
+ visual.update(.1,cam,{...state,storedEnergy:13},hands,frame);assert.equal(st().absorbContacts,1);assert.equal(st().phase,'converting');assert.ok(st().absorbParticles>50);
+ for(let i=0;i<8;i++)visual.update(.1,cam,null,hands,frame);
+ assert.equal(st().activeSprites,0);
+ const projectile={start:left.clone(),pos:V(0,1.2,-3.5),vel:V(0,0,-31),owner:'player',redirect:13};
+ visual.update(.016,cam,null,hands,{...frame,shots:[projectile]});assert.equal(st().redirectHeads,1);assert.ok(st().activeSprites>45);
+ visual.update(.016,cam,null,hands,{...frame,shots:[{...projectile,stasisHeld:true}]});assert.equal(st().redirectHeads,0);assert.equal(st().activeSprites,0,'stasis owns the frozen projectile presentation');
+ visual.update(.016,cam,null,hands,frame);assert.equal(st().redirectHeads,0);assert.equal(st().activeSprites,0);
+ const target=V(3,1.2,-9),siphon={selected:9,active:true,progress:.65,storedEnergy:12,rivalEnergy:88};
+ visual.update(.016,cam,siphon,hands,{...frame,channel:target});assert.equal(st().siphonActive,true);assert.deepEqual(st().inboundSource,target.toArray());assert.deepEqual(st().inboundReceiver,left.toArray());assert.ok(st().siphonParticles>100);
+ visual.update(.016,cam,siphon,hands,frame);assert.equal(st().siphonActive,false);assert.equal(st().siphonParticles,0);assert.equal(st().activeSprites,0);assert.equal(st().dustCount,0);
+ const amp={selected:8,active:true,progress:.87,storedEnergy:22,target:target.toArray(),targetHit:false};
+ visual.update(.016,cam,amp,hands,frame);assert.equal(st().pressureVisible,false);assert.equal(st().amplifiedHits,0);
+ visual.update(.016,cam,{...amp,targetHit:true},hands,frame);assert.equal(st().pressureVisible,true);assert.ok(st().chargeParticles>30);
+ visual.cue({slot:8,kind:'deform',point:target,direction:V(0,-1,0),radius:8,strength:97,affected:35});
+ assert.equal(st().amplifiedHits,0);visual.cue({slot:8,kind:'impact',point:target,direction:V(0,-1,0),radius:8,strength:97});
+ visual.update(.1,cam,null,hands,frame);assert.equal(st().amplifiedHits,1);assert.equal(st().amplifiedRadius,8);assert.equal(st().phase,'remote-impact');assert.ok(st().blastParticles>60&&st().blastParticles<130&&st().dustCount>20);
+ for(let i=0;i<3;i++)visual.update(.1,cam,null,hands,frame);assert.ok(!st().pressureVisible&&st().blastParticles<=32&&st().dustCount>20,'magic flash dies first; measured ground dust remains');
+ for(let i=0;i<18;i++)visual.update(.1,cam,null,hands,frame);assert.ok(!st().pressureVisible&&st().activeSprites===0&&st().dustCount===0);
+ visual.clear();assert.equal(st().amplifiedHits,0);
+ visual.cue({slot:8,kind:'impact',point:target,direction:V(1,0,0),radius:8,strength:97,affected:0});visual.update(.1,cam,null,hands,frame);assert.equal(st().dustCount,0,'no fake mineral dust for unchanged solid');
+ visual.clear();visual.dispose();assert.equal(g.children.length,0);
+});
+test('continuous resource sound starts only from earned reserve, true channel, or confirmed target and stops immediately when that condition is absent',()=>{
+ const s={selected:4,active:true,progress:.4,storedEnergy:0,left:V(),right:V()};
+ assert.equal(soundMode(s),undefined);assert.equal(soundMode({...s,storedEnergy:13}),'absorption');
+ assert.equal(soundMode({...s,selected:9}),undefined);assert.equal(soundMode({...s,selected:9,channel:V(0,1,-8)}),'siphon');
+ assert.equal(soundMode({...s,selected:9,active:false,channel:V(0,1,-8)}),undefined);
+ assert.equal(soundMode({...s,selected:8,targetHit:false,target:[1,0,-8]}),undefined);
+ assert.equal(soundMode({...s,selected:8,targetHit:true,target:[1,0,-8]}),'amplify');
+});

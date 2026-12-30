@@ -1,0 +1,116 @@
+[
+  {
+    "material": "MI_Block12",
+    "source": "t_block12ny_f0a_v2d.png.webp",
+    "regions512": [
+      [
+        3,
+        289,
+        122,
+        342
+      ],
+      [
+        129,
+        260,
+        245,
+        343
+      ],
+      [
+        260,
+        260,
+        377,
+        313
+      ]
+    ],
+    "mask": "street-display-MI_Block12.webp"
+  },
+  {
+    "material": "MI_Block12_v2",
+    "source": "t_block12ny_floora_d.png.webp",
+    "regions512": [
+      [
+        3,
+        289,
+        122,
+        342
+      ],
+      [
+        129,
+        260,
+        245,
+        343
+      ],
+      [
+        260,
+        260,
+        377,
+        313
+      ]
+    ],
+    "mask": "street-display-MI_Block12_v2.webp"
+  },
+  {
+    "material": "MI_Block14_v1",
+    "source": "t_block14ny_d.png.webp",
+    "regions512": [
+      [
+        3,
+        260,
+        98,
+        319
+      ]
+    ],
+    "mask": "street-display-MI_Block14_v1.webp"
+  },
+  {
+    "material": "MI_Block14_v2",
+    "source": "t_block14ny_v2_d.png.webp",
+    "regions512": [
+      [
+        3,
+        260,
+        98,
+        319
+      ],
+      [
+        421,
+        365,
+        490,
+        397
+      ]
+    ],
+    "mask": "street-display-MI_Block14_v2.webp"
+  },
+  {
+    "material": "MI_Block14_v3",
+    "source": "t_block14ny_v3_d.png.webp",
+    "regions512": [
+      [
+        3,
+        260,
+        98,
+        319
+      ]
+    ],
+    "mask": "street-display-MI_Block14_v3.webp"
+  },
+  {
+    "material": "MI_Skyscraper_04",
+    "source": "t_skyscraper_04_d_color.png.webp",
+    "regions512": [
+      [
+        431,
+        62,
+        494,
+        111
+      ],
+      [
+        424,
+        220,
+        484,
+        280
+      ]
+    ],
+    "mask": "street-display-MI_Skyscraper_04.webp"
+  }
+]

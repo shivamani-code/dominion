@@ -1,0 +1,17 @@
+CARLA Town10HD original city asset and layout
+CARLA team, Computer Vision Center
+https://github.com/carla-simulator/carla/
+https://carla.org/2020/04/22/release-0.9.9/
+CARLA assets: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Public source USD export: NEWSLab, National Taiwan University
+https://huggingface.co/datasets/jerry73204/carla-0.9.16-isaac-usd
+See included NOTICE.md for source attribution and vehicle trademark notice.
+
+Changes for this private browser prototype: convert USD payloads, source scene
+placement transforms, material overrides, original point-instanced vegetation
+and props to indexed glTF with GPU instancing; choose original daytime building
+variants, omit duplicate hidden alternatives, thin dense grass, convert source
+textures to web-optimized WebP; translate original road centre to game origin,
+batch nearby meshes by source material, select authored geometric collision
+triangles and real detachable original instances. No replacement city layout.

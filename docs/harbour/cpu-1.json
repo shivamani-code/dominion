@@ -1,0 +1,868 @@
+{
+  "stats": {
+    "parcels": {
+      "replacedGroups": 1438,
+      "retiredNodes": 1413,
+      "replacedActors": 87
+    },
+    "harbour": {
+      "support": {
+        "joined": 529,
+        "grounded": 14688,
+        "floating": 0,
+        "open": []
+      },
+      "lots": 38,
+      "sections": 12256,
+      "batches": 62,
+      "triangles": 483234,
+      "collision": 153372,
+      "external": 523,
+      "unmatched": 0,
+      "roles": {
+        "Bearing column": 2214,
+        "Lift bulkhead": 350,
+        "Shop window": 466,
+        "Entrance pier": 134,
+        "Entrance lintel": 67,
+        "Street canopy": 85,
+        "Backlit fascia": 66,
+        "Floor slab": 2030,
+        "Glazed bay": 2853,
+        "Projecting neon blade": 40,
+        "Parapet": 508,
+        "Roof slab": 184,
+        "Service penthouse": 26,
+        "Cooling unit": 59,
+        "Communications mast": 10,
+        "Window bay": 712,
+        "Water cistern": 13,
+        "Photovoltaic rack": 22,
+        "Flight threshold": 23,
+        "Balcony": 35,
+        "Balcony rail": 35,
+        "Emergency landing pad": 5,
+        "Retrofit deck": 272,
+        "Office core": 34,
+        "Luminous fin": 68,
+        "Roof light rail": 10,
+        "Arcade pilaster": 24,
+        "Terrace screen": 3,
+        "Terrace sill": 18,
+        "Atrium support": 8,
+        "Arcade terrace": 8,
+        "Garage deck": 72,
+        "Garage roof": 12,
+        "Parkway trim": 14,
+        "Arcade pilaster light": 11,
+        "Arcade light strip": 10,
+        "Garage corner frame": 14,
+        "Gallery rib": 36,
+        "Folded canopy": 21,
+        "Folded portico": 7,
+        "Clerestory": 7,
+        "Portico fin": 12,
+        "Lantern strip": 18,
+        "Gallery window": 26,
+        "Suspension rod": 2,
+        "Orbital sculpture": 56,
+        "Meridian dais": 1,
+        "Meridian core": 1,
+        "Meridian crystal": 1,
+        "Transit pier": 12,
+        "Pier cap": 6,
+        "Viaduct span": 12,
+        "Track stop": 2,
+        "Boarding platform": 16,
+        "Platform screen": 14,
+        "Station stanchion": 16,
+        "Platform awning": 16,
+        "Station skylight": 8,
+        "Station landing": 2,
+        "Station step": 88,
+        "Escalator guard": 44,
+        "Station lattice": 6,
+        "Track guard": 8,
+        "Maglev bogie": 6,
+        "Express window": 14,
+        "Express shell": 6,
+        "Streamlined cab": 2,
+        "Train seating": 6,
+        "Crown fin": 200,
+        "Signal band": 38,
+        "Spire stage": 10,
+        "Skywalk deck": 5,
+        "Skywalk column": 10,
+        "Observation rail": 10,
+        "Skywalk diagonal": 10,
+        "Skywalk lightbox": 5,
+        "Street display": 32,
+        "Corner marquee": 40,
+        "Market post": 24,
+        "Night market eave": 12,
+        "Lantern": 24,
+        "Market counter": 12,
+        "Service kiosk": 16,
+        "Garden bed": 30,
+        "Quay hedge": 90,
+        "Lobby luminaire": 36,
+        "Reception desk": 34,
+        "Counter terminal": 53,
+        "Banquette": 99,
+        "Display shelving": 126,
+        "Café counter": 19,
+        "Exhibit base": 10,
+        "Brass abstract": 10,
+        "Service crate": 132,
+        "Quay railing": 136,
+        "Quay lamp": 46
+      }
+    },
+    "mutablePatches": 8,
+    "mutableRejected": [],
+    "cityBuildings": {
+      "sourceCityActors": 114,
+      "insideLandActors": 33,
+      "insideLandChildModules": 258,
+      "eligibleActors": 78,
+      "eligibleModules": 14688,
+      "sourceModulesEquivalent": 15286,
+      "coherentSections": 254,
+      "coherentSectionActors": [
+        119,
+        120,
+        25,
+        43,
+        65,
+        44,
+        53,
+        35,
+        116
+      ],
+      "architectureModules": 13082,
+      "attachedFixtures": 1606,
+      "architectureActors": 73,
+      "legacyOverlaps": 14,
+      "staticLargeOrOpen": 0,
+      "shellCells": 2948,
+      "shellPlacements": 162,
+      "extendedShells": 4,
+      "whiteShellCells": 368,
+      "block12ShellCells": 114,
+      "block12Actors": [
+        53
+      ],
+      "nyTowerCells": 0,
+      "nyTowerActors": [],
+      "shellActors": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        14,
+        15,
+        25,
+        35,
+        43,
+        44,
+        53,
+        56,
+        65,
+        107,
+        108,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120
+      ],
+      "shellTemplates": {
+        "uniqueTemplates": 98,
+        "geometryBytes": 18381888,
+        "largestAreaError": 8.967774515991025e-9,
+        "templateTriangles": 191478
+      },
+      "detachedRoomMaterialVariants": 0,
+      "activeShellSources": 0,
+      "shellRemainderDraws": 0,
+      "roomPowerLoss": false,
+      "unpoweredRetainedRoomDraws": 0,
+      "unpoweredRetainedPlacements": 0,
+      "supportLinks": 17687,
+      "sourceCollisionTiles": 431,
+      "collidableModules": 14688,
+      "actorCounts": {
+        "2": 64,
+        "3": 49,
+        "4": 48,
+        "5": 48,
+        "6": 64,
+        "7": 64,
+        "8": 49,
+        "9": 48,
+        "10": 48,
+        "11": 49,
+        "14": 48,
+        "15": 63,
+        "25": 178,
+        "33": 183,
+        "34": 12,
+        "35": 230,
+        "43": 194,
+        "44": 194,
+        "53": 176,
+        "56": 339,
+        "65": 194,
+        "107": 49,
+        "108": 49,
+        "111": 48,
+        "112": 48,
+        "113": 64,
+        "114": 64,
+        "115": 63,
+        "116": 72,
+        "117": 48,
+        "118": 63,
+        "119": 72,
+        "120": 71,
+        "201": 274,
+        "202": 93,
+        "210": 417,
+        "211": 340,
+        "212": 152,
+        "213": 116,
+        "214": 175,
+        "215": 156,
+        "216": 307,
+        "217": 90,
+        "220": 441,
+        "221": 547,
+        "222": 637,
+        "223": 500,
+        "224": 786,
+        "225": 861,
+        "226": 497,
+        "227": 751,
+        "228": 754,
+        "229": 251,
+        "230": 174,
+        "231": 174,
+        "232": 267,
+        "233": 113,
+        "234": 268,
+        "235": 191,
+        "240": 136,
+        "241": 111,
+        "242": 182,
+        "243": 124,
+        "244": 219,
+        "245": 344,
+        "246": 137,
+        "247": 156,
+        "248": 171,
+        "250": 259,
+        "251": 34,
+        "260": 40,
+        "270": 72,
+        "271": 16,
+        "272": 120,
+        "400": 44,
+        "401": 47,
+        "402": 44,
+        "403": 47
+      }
+    },
+    "sourcePlacements": 19211,
+    "sourceRenderMeshes": 2332,
+    "sourceRenderedTriangles": 7827182,
+    "visibleMeshCount": 2311,
+    "visibleTrianglesEstimate": 7810019,
+    "heavyBackdropHidden": 0,
+    "nearbyPlacements": 1706,
+    "batchesCreated": 139,
+    "renderDrawReduction": 329,
+    "groundTriangles": 101780,
+    "structureTriangles": 253535,
+    "collisionTriangles": 355315,
+    "threshold": 0.23465,
+    "shellGroundExtraTriangles": 2816,
+    "shellGroundThreshold": 0.02,
+    "extendedShellGroundExtraTriangles": 2172,
+    "extendedShellGroundThreshold": 0.02,
+    "towerShellGroundExtraTriangles": 0,
+    "towerShellGroundThreshold": 0,
+    "removableTriangleReserve": 118836,
+    "multiRegionReserve": 9500,
+    "permanentTriangleLimit": 198292,
+    "openPropExactCount": 19,
+    "openPropExactTriangles": 22388,
+    "navigationBounds": [
+      [
+        -174.11997365950856,
+        -4,
+        -177.93833419585155
+      ],
+      [
+        151.2847855091059,
+        195,
+        167.15817793087933
+      ]
+    ],
+    "roadBounds": [
+      [
+        -140.8429093360893,
+        -4.865061131180968e-7,
+        -99.44534610456745
+      ],
+      [
+        91.23133397102161,
+        2.432419032989484e-7,
+        117.9963388422582
+      ]
+    ],
+    "markingMaterials": 2,
+    "asset": "/assets/environment-town10/town10-v6.gltf",
+    "detachable": 88,
+    "propPlacements": 88,
+    "structuralPlacements": 0,
+    "fracturePlacements": 21,
+    "connectedAssembly": {
+      "name": "SM_Pergola_(-1,_-2)",
+      "sourceInstance": 2,
+      "center": [
+        -40.10000038146973,
+        1.6925337533369835,
+        26.98299677286285
+      ],
+      "parts": 28
+    },
+    "connectedAssemblies": [
+      {
+        "id": "Town10 Pergola / authored slot 2",
+        "parts": 28,
+        "center": [
+          -40.10000038146973,
+          1.6925337533369835,
+          26.98299677286285
+        ],
+        "sourcePlacements": 1
+      },
+      {
+        "id": "Town10 Pergola / authored slot 1",
+        "parts": 28,
+        "center": [
+          -44.85000038146973,
+          1.6925337533369835,
+          26.98299677286285
+        ],
+        "sourcePlacements": 1
+      },
+      {
+        "id": "Town10 Pergola / authored slot 0",
+        "parts": 28,
+        "center": [
+          -49.69999885559082,
+          1.6925337533369835,
+          26.98299677286285
+        ],
+        "sourcePlacements": 1
+      },
+      {
+        "id": "Town10 Bus Stop / source node 2797",
+        "parts": 17,
+        "center": [
+          -9.827033594820803,
+          1.5218688262479763,
+          6.6475724695327925
+        ],
+        "sourcePlacements": 1
+      },
+      {
+        "id": "Town10 Bus Stop / source node 2791",
+        "parts": 17,
+        "center": [
+          5.996461451053619,
+          1.5218695253568943,
+          -19.621692550175844
+        ],
+        "sourcePlacements": 1
+      },
+      {
+        "id": "Town10 Bus Stop / source node 2790",
+        "parts": 17,
+        "center": [
+          10.206548273563385,
+          1.5218695253568943,
+          -19.621692550175844
+        ],
+        "sourcePlacements": 1
+      },
+      {
+        "id": "Town10 Bus Stop / source node 2788",
+        "parts": 17,
+        "center": [
+          -29.29567986418661,
+          1.5218686858198964,
+          48.49067121842036
+        ],
+        "sourcePlacements": 1
+      },
+      {
+        "id": "Town10 Parking / 24m original facade bay",
+        "parts": 28,
+        "center": [
+          31.453827397536894,
+          12.22489259566503,
+          -31.37410590860154
+        ],
+        "sourcePlacements": 7
+      },
+      {
+        "id": "Town10 Parking / 24m original west facade bay",
+        "parts": 28,
+        "center": [
+          23.826349099891353,
+          12.224894523653385,
+          -39.00162938329653
+        ],
+        "sourcePlacements": 7
+      }
+    ],
+    "selectedSourceTriangles": 222518,
+    "cameraPropColliders": 124,
+    "staticColliders": 0,
+    "buildingRepair": {
+      "enabled": true,
+      "duplicatePrimitives": 1481,
+      "removedTriangles": 982900,
+      "removedRootObjects": 54,
+      "restoredRoofObjects": 10,
+      "restoredRoofTiles": 110,
+      "restoredFacadePanels": 157,
+      "restoredFacadeGroups": 15,
+      "skipped": [],
+      "preservedFarArchitecture": 0
+    },
+    "mutableGround": {
+      "bounds": [
+        [
+          -96,
+          -0.01,
+          -93.5
+        ],
+        [
+          85,
+          0.01,
+          44.5
+        ]
+      ],
+      "center": [
+        3,
+        0,
+        -12.600000000000001
+      ],
+      "revision": 0,
+      "changed": 0,
+      "depth": 0,
+      "area": 864,
+      "fracture": {
+        "strokes": 0,
+        "plates": 0,
+        "branches": 0,
+        "triangles": 0,
+        "peakHeat": 0,
+        "updates": 0
+      },
+      "triangles": 23846,
+      "source": "Town10HD_Road_Road_21Node_(0,_0)",
+      "centerHeight": -4.8216557537413085e-8,
+      "originalCenterHeight": -4.8216557537413085e-8,
+      "coverageBounds": [
+        [
+          -96,
+          -0.01,
+          -93.5
+        ],
+        [
+          85,
+          0.01,
+          44.5
+        ]
+      ],
+      "patches": [
+        {
+          "bounds": [
+            [
+              -3,
+              -0.01,
+              -17.1
+            ],
+            [
+              9,
+              0.01,
+              -8.1
+            ]
+          ],
+          "center": [
+            3,
+            0,
+            -12.600000000000001
+          ],
+          "revision": 0,
+          "changed": 0,
+          "depth": 0,
+          "area": 108.00000000000003,
+          "fracture": {
+            "strokes": 0,
+            "plates": 0,
+            "branches": 0,
+            "triangles": 0,
+            "peakHeat": 0,
+            "updates": 0
+          },
+          "triangles": 6327,
+          "source": "Town10HD_Road_Road_21Node_(0,_0)",
+          "centerHeight": -4.8216557537413085e-8,
+          "originalCenterHeight": -4.8216557537413085e-8
+        },
+        {
+          "bounds": [
+            [
+              -50,
+              -0.01,
+              -17.5
+            ],
+            [
+              -38,
+              0.01,
+              -8.5
+            ]
+          ],
+          "center": [
+            -44,
+            0,
+            -13
+          ],
+          "revision": 0,
+          "changed": 0,
+          "depth": 0,
+          "area": 108,
+          "fracture": {
+            "strokes": 0,
+            "plates": 0,
+            "branches": 0,
+            "triangles": 0,
+            "peakHeat": 0,
+            "updates": 0
+          },
+          "triangles": 2238,
+          "source": "Town10HD_Road_Road_20Node_(0,_0)",
+          "centerHeight": -4.6874134795871214e-8,
+          "originalCenterHeight": -4.6874134795871214e-8
+        },
+        {
+          "bounds": [
+            [
+              38,
+              -0.01,
+              -17.5
+            ],
+            [
+              50,
+              0.01,
+              -8.5
+            ]
+          ],
+          "center": [
+            44,
+            0,
+            -13
+          ],
+          "revision": 0,
+          "changed": 0,
+          "depth": 0,
+          "area": 108,
+          "fracture": {
+            "strokes": 0,
+            "plates": 0,
+            "branches": 0,
+            "triangles": 0,
+            "peakHeat": 0,
+            "updates": 0
+          },
+          "triangles": 1979,
+          "source": "Town10HD_Road_Road_22Node_(0,_0)",
+          "centerHeight": -4.6874134795871214e-8,
+          "originalCenterHeight": -4.6874134795871214e-8
+        },
+        {
+          "bounds": [
+            [
+              -3,
+              -0.01,
+              35.5
+            ],
+            [
+              9,
+              0.01,
+              44.5
+            ]
+          ],
+          "center": [
+            3,
+            0,
+            40
+          ],
+          "revision": 0,
+          "changed": 0,
+          "depth": 0,
+          "area": 108,
+          "fracture": {
+            "strokes": 0,
+            "plates": 0,
+            "branches": 0,
+            "triangles": 0,
+            "peakHeat": 0,
+            "updates": 0
+          },
+          "triangles": 3744,
+          "source": "Town10HD_Road_Road_15Node_(0,_0)",
+          "centerHeight": -2.247454844450658e-7,
+          "originalCenterHeight": -2.247454844450658e-7
+        },
+        {
+          "bounds": [
+            [
+              38,
+              -0.01,
+              35.5
+            ],
+            [
+              50,
+              0.01,
+              44.5
+            ]
+          ],
+          "center": [
+            44,
+            0,
+            40
+          ],
+          "revision": 0,
+          "changed": 0,
+          "depth": 0,
+          "area": 108,
+          "fracture": {
+            "strokes": 0,
+            "plates": 0,
+            "branches": 0,
+            "triangles": 0,
+            "peakHeat": 0,
+            "updates": 0
+          },
+          "triangles": 2313,
+          "source": "Town10HD_Road_Road_16Node_(0,_0)",
+          "centerHeight": -2.2474547733963846e-7,
+          "originalCenterHeight": -2.2474547733963846e-7
+        },
+        {
+          "bounds": [
+            [
+              73,
+              -0.01,
+              -4.5
+            ],
+            [
+              85,
+              0.01,
+              4.5
+            ]
+          ],
+          "center": [
+            79,
+            0,
+            0
+          ],
+          "revision": 0,
+          "changed": 0,
+          "depth": 0,
+          "area": 108,
+          "fracture": {
+            "strokes": 0,
+            "plates": 0,
+            "branches": 0,
+            "triangles": 0,
+            "peakHeat": 0,
+            "updates": 0
+          },
+          "triangles": 1420,
+          "source": "Town10HD_Road_Road_23Node_(0,_0)",
+          "centerHeight": -9.050295091128646e-8,
+          "originalCenterHeight": -9.050295091128646e-8
+        },
+        {
+          "bounds": [
+            [
+              -96,
+              -0.01,
+              -4.5
+            ],
+            [
+              -84,
+              0.01,
+              4.5
+            ]
+          ],
+          "center": [
+            -90,
+            0,
+            0
+          ],
+          "revision": 0,
+          "changed": 0,
+          "depth": 0,
+          "area": 108,
+          "fracture": {
+            "strokes": 0,
+            "plates": 0,
+            "branches": 0,
+            "triangles": 0,
+            "peakHeat": 0,
+            "updates": 0
+          },
+          "triangles": 3260,
+          "source": "Town10HD_Road_Road_19Node_(0,_0)",
+          "centerHeight": -9.050295076641603e-8,
+          "originalCenterHeight": -9.050295076641603e-8
+        },
+        {
+          "bounds": [
+            [
+              -6,
+              -0.01,
+              -93.5
+            ],
+            [
+              6,
+              0.01,
+              -84.5
+            ]
+          ],
+          "center": [
+            0,
+            0,
+            -89
+          ],
+          "revision": 0,
+          "changed": 0,
+          "depth": 0,
+          "area": 108,
+          "fracture": {
+            "strokes": 0,
+            "plates": 0,
+            "branches": 0,
+            "triangles": 0,
+            "peakHeat": 0,
+            "updates": 0
+          },
+          "triangles": 2565,
+          "source": "Town10HD_Road_Road_32Node_(0,_0)",
+          "centerHeight": 2.0818666257582663e-7,
+          "originalCenterHeight": 2.0818666257582663e-7
+        }
+      ]
+    }
+  },
+  "excluded": {},
+  "active": {
+    "eligible": 14688,
+    "instantiated": 0,
+    "dormantReplicas": 0,
+    "peakDormantReplicas": 0,
+    "dormantReplicaCap": 32,
+    "anchoredPressureEntries": 0,
+    "dormantEvictions": 0,
+    "solverBodies": 0,
+    "peakSolverBodies": 0,
+    "settledCache": 0,
+    "detachedRoomMaterialVariants": 0,
+    "landmark": {
+      "enabled": true,
+      "cityContactEnabled": true,
+      "contactPolicy": "audited patrol landmarks",
+      "status": "waiting",
+      "actor": 53,
+      "regionRadius": 0,
+      "actorSourceCells": 0,
+      "sourceCells": 0,
+      "registeredSurfaces": 0,
+      "registeredTriangles": 0,
+      "solverSpeedCaps": {
+        "linearClamps": 0,
+        "angularClamps": 0,
+        "nonFinite": 0,
+        "peakRawSpeed": 0,
+        "maxStepDisplacement": 0,
+        "largeSteps": 0
+      },
+      "activeSurfaces": 0,
+      "activeTriangles": 0,
+      "surfaceLimit": 192,
+      "triangleLimit": 4096,
+      "authoredGroundTriangles": 0,
+      "authoredGroundSources": 0,
+      "groundTriangleLimit": 8192,
+      "authoredGroundContacts": 0,
+      "uniqueAuthoredGroundBodies": 0,
+      "contacts": 0,
+      "groundContacts": 0,
+      "uniqueGroundBodies": 0,
+      "uniqueRetainedContactPairs": 0,
+      "peakForce": 0,
+      "impactReleases": 0,
+      "directReleases": 0,
+      "supportReleases": 0,
+      "uniqueReleased": 0,
+      "settled": 0,
+      "recentEvents": [],
+      "transfers": 0,
+      "busyRefusals": 0,
+      "budgetRefusals": 0,
+      "fallbackReleases": 0,
+      "reuseAdmissions": 0,
+      "parkAdmissions": 0,
+      "parkRetired": 0,
+      "combinedRegisteredSurfaces": 0,
+      "combinedRegisteredTriangles": 0,
+      "combinedGroundTriangles": 0,
+      "priorRegions": []
+    },
+    "roomPowerLoss": {
+      "enabled": false,
+      "trackedPlacements": 0,
+      "activePlacements": 0,
+      "activeRoomDraws": 0
+    },
+    "direct": 0,
+    "secondary": 0,
+    "revision": 0,
+    "coherentSections": 254,
+    "coherentReleased": 0,
+    "coherentActive": 0,
+    "coherentActiveCap": 8,
+    "coherentWakeRefusals": 0,
+    "coherentPeakActive": 0,
+    "coherentSourceCellsReleased": 0
+  }
+}

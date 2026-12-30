@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Source geometry destruction QA</title><style>html,body{margin:0}</style><script type="module">
+import * as T from 'three';
+import {createImportedDestruction,selectImportedObjects} from '/src/imported-destruction.ts';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'; import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+const scene=new T.Scene(), map=new T.Group();scene.add(map);
+const mode=new URLSearchParams(location.search).get('asset'),originals=[],fractures=[];
+const camera=new T.PerspectiveCamera(43,900/600,.03,200);
+let hitPoint=new T.Vector3(0,1,0);let root=map;
+if(mode){
+ const draco=new DRACOLoader().setDecoderPath('/assets/environment-bistro/draco/'); const a=await new GLTFLoader().setDRACOLoader(draco).loadAsync(mode);draco.dispose();root=a.scene;root.position.set(9,-.24,-7);scene.add(root);scene.updateWorldMatrix(true,true);
+ const near=new T.Vector3(...(new URLSearchParams(location.search).get('near')||'0,0,0').split(',').map(Number));
+ const nodes=selectImportedObjects(root,{near,radius:35,limit:45,namePattern:/Paris_(Table_01|Chair_01_Mesh_01|PlantPot_01A|MenuSign_01a|StreetLamp|Bistroawning)|lod0_Vespa/i}); const awning=nodes.find(n=>n.isMesh&&/Paris_BistroAwning_02[AB]/i.test(n.name)); if(!awning)throw Error("Expected actual authored awning unavailable");fractures.push({mesh:awning,cellSize:.65,maxCells:18});originals.push(...nodes.filter(n=>n!==awning));
+ if(!nodes.length)throw Error('No source props discovered');
+ const b=new T.Box3().setFromObject(nodes[0],true);hitPoint.copy(b.getCenter(new T.Vector3()));
+ camera.position.copy(hitPoint).add(new T.Vector3(7,4.5,8));camera.lookAt(hitPoint);
+}else{
+ map.position.set(.15,.04,.1);map.rotation.y=.14;
+ const material=new T.MeshStandardMaterial({color:0xd9d6cb,roughness:.64});const wood=new T.MeshStandardMaterial({color:0x5d3821,roughness:.75});
+ for(let i=0;i<3;i++){const prop=new T.Group();prop.name='Authored-like fixture chair '+i;prop.position.set((i-1)*2.1,0,-.4);prop.rotation.y=i*.24;map.add(prop);for(const s of [[0,.68,0,.82,.19,.83],[0,1.10,-.34,.84,.85,.12],[-.31,.30,-.31,.13,.65,.13],[.31,.30,-.31,.13,.65,.13],[-.31,.30,.31,.13,.65,.13],[.31,.30,.31,.13,.65,.13]]){const n=new T.Mesh(new T.BoxGeometry(s[3],s[4],s[5]),wood);n.position.set(...s.slice(0,3));prop.add(n);n.castShadow=true;n.receiveShadow=true}originals.push(prop)}
+ const panel=new T.Mesh(new T.BoxGeometry(6,3,.25,1,1,1),[material,wood,material,material,material,material]);panel.name='Synthetic wall clipping fixture';panel.position.set(0,1.5,-2.5);panel.castShadow=true;panel.receiveShadow=true;map.add(panel);fractures.push({mesh:panel,cellSize:1.25,maxCells:32});
+ camera.position.set(7,5,10);camera.lookAt(0,1.4,-1);
+}
+scene.updateWorldMatrix(true,true);
+const initial=originals.map(o=>{const parent=o.parent,world=o.matrixWorld.clone().toArray(),local=o.matrix.clone().toArray(),mat=[];o.traverse(n=>{if(n.isMesh)mat.push(n.material)});return{node:o,parent,world,local,index:parent.children.indexOf(o),mat}});
+const materialsUnchanged=()=>initial.every(s=>{const mat=[];s.node.traverse(n=>{if(n.isMesh)mat.push(n.material)});return mat.every((m,i)=>m===s.mat[i])&&mat.length===s.mat.length})
+scene.background=new T.Color(0x8499a0);scene.add(new T.HemisphereLight(0xfff1e0,0x697a88,2.5));const key=new T.DirectionalLight(0xffe0a2,2.8);key.position.copy(hitPoint).add(new T.Vector3(5,12,4));scene.add(key);
+const render=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});render.setSize(900,600);document.body.appendChild(render.domElement);
+const panelCenter=fractures.length?new T.Box3().setFromObject(fractures[0].mesh,true).getCenter(new T.Vector3()):null;const ground=new T.Mesh(new T.PlaneGeometry(140,140),new T.MeshStandardMaterial({color:0x818788}));ground.rotation.x=-Math.PI/2;ground.position.y=-.008;if(!mode)scene.add(ground);
+const D=await createImportedDestruction(scene,{objects:originals,fracture:fractures,groundY:0,maxDynamic:128});
+function draw(){render.render(scene,camera)}
+function equal(a,b){return a.every((n,i)=>Math.abs(n-b[i])<.0000001)}
+window.qa={D,draw,mode,awning:fractures[0]?.mesh.name,panelHit:()=>{if(!panelCenter)return 0;camera.position.copy(panelCenter).add(new T.Vector3(7,1.4,8));camera.lookAt(panelCenter.clone().add(new T.Vector3(0,-1.4,0)));draw();return D.blast(panelCenter,2.9,35)},panelCamera:()=>{camera.position.copy(panelCenter).add(new T.Vector3(7,1.4,8));camera.lookAt(panelCenter.clone().add(new T.Vector3(0,-1.4,0)));draw()},names:originals.map(o=>o.name),hit:()=>D.blast(hitPoint,mode?2.5:5,32),total:()=>D.blast(hitPoint,100,150),miss:()=>D.blast(new T.Vector3(500,500,500),1,20),step:async n=>{for(let i=0;i<n;i++){D.update(1/60);await new Promise(r=>setTimeout(r,16))}draw()},state:()=>{scene.updateMatrixWorld(true);return {stats:D.getStats(),mat:materialsUnchanged(),moved:initial.filter(s=>!equal(s.node.matrixWorld.toArray(),s.world)).length,restored:initial.every(s=>s.parent===s.node.parent&&s.node.parent.children.indexOf(s.node)===s.index&&equal(s.node.matrix.toArray(),s.local)&&equal(s.node.matrixWorld.toArray(),s.world)),originalPanelVisible:fractures[0]?.mesh.visible,colliderCount:D.colliders().length}},panelAttrs:()=>{const a=scene.getObjectByName('AUTHORED ASSETS · rigid body adapter');return {chips:a.children.filter(x=>x.isMesh).length,materialMatch:a.children.filter(x=>x.isMesh).every(x=>x.material===fractures[0].mesh.material),uv:a.children.filter(x=>x.isMesh).every(x=>!!x.geometry.getAttribute('uv'))}}};draw();
+</script>
+
+
+
+

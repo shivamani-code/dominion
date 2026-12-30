@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "private": true,
+  "directory": "Patrol-20261227T043858673Z-48d09ce16486",
+  "entry": "/?patrol=1",
+  "title": "DOMINION: The Iron Covenant",
+  "completedUTC": "2026-12-27T04:39:04.518Z",
+  "client": "assets/index-DhQjXN9P.js",
+  "files": 551,
+  "bytes": 338952925,
+  "hashes": {
+    "html": "cea320d385f9452d1109235fc862036b4116ab47ba4ff10dfc973cea3ca7f871",
+    "client": "9892811f9e0ef114ef6892331f38f6ff9b18e4ab9ae5f035ef5d730e6e4bb573",
+    "character": "d6aea7d81c447148daf8937b88a4a40a9f939aeceb369edfb1b0f2d092bdb89e"
+  }
+}

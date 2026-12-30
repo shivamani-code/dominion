@@ -1,0 +1,171 @@
+{
+  "description": "Isolated FX fixture, not actual gameplay and not an authored destruction test",
+  "checks": {
+    "webgl": true,
+    "webgpu": true
+  },
+  "runs": [
+    {
+      "mode": "webgl",
+      "errors": [],
+      "warnings": [],
+      "backend": "WebGL2",
+      "impact": {
+        "events": 5,
+        "releaseEvents": 5,
+        "contactEvents": 0,
+        "skipped": 0,
+        "quality": "low",
+        "reducedMotion": false,
+        "dust": 35,
+        "fragments": 25,
+        "marks": 0,
+        "materials": {
+          "concrete": 5,
+          "glass": 0,
+          "metal": 0,
+          "wood": 0,
+          "soil": 0,
+          "unknown": 0
+        },
+        "drawCalls": 2,
+        "budget": {
+          "dust": 48,
+          "fragments": 42,
+          "marks": 4
+        }
+      },
+      "after": {
+        "events": 5,
+        "releaseEvents": 5,
+        "contactEvents": 0,
+        "skipped": 0,
+        "quality": "low",
+        "reducedMotion": false,
+        "dust": 34,
+        "fragments": 15,
+        "marks": 0,
+        "materials": {
+          "concrete": 5,
+          "glass": 0,
+          "metal": 0,
+          "wood": 0,
+          "soil": 0,
+          "unknown": 0
+        },
+        "drawCalls": 5,
+        "budget": {
+          "dust": 48,
+          "fragments": 42,
+          "marks": 4
+        }
+      },
+      "reset": {
+        "events": 0,
+        "releaseEvents": 0,
+        "contactEvents": 0,
+        "skipped": 0,
+        "quality": "low",
+        "reducedMotion": false,
+        "dust": 0,
+        "fragments": 0,
+        "marks": 0,
+        "materials": {
+          "concrete": 0,
+          "glass": 0,
+          "metal": 0,
+          "wood": 0,
+          "soil": 0,
+          "unknown": 0
+        },
+        "drawCalls": 0,
+        "budget": {
+          "dust": 48,
+          "fragments": 42,
+          "marks": 4
+        }
+      }
+    },
+    {
+      "mode": "webgpu",
+      "errors": [],
+      "warnings": [],
+      "backend": "WebGPU",
+      "impact": {
+        "events": 5,
+        "releaseEvents": 5,
+        "contactEvents": 0,
+        "skipped": 0,
+        "quality": "low",
+        "reducedMotion": false,
+        "dust": 35,
+        "fragments": 25,
+        "marks": 0,
+        "materials": {
+          "concrete": 5,
+          "glass": 0,
+          "metal": 0,
+          "wood": 0,
+          "soil": 0,
+          "unknown": 0
+        },
+        "drawCalls": 2,
+        "budget": {
+          "dust": 48,
+          "fragments": 42,
+          "marks": 4
+        }
+      },
+      "after": {
+        "events": 5,
+        "releaseEvents": 5,
+        "contactEvents": 0,
+        "skipped": 0,
+        "quality": "low",
+        "reducedMotion": false,
+        "dust": 34,
+        "fragments": 15,
+        "marks": 0,
+        "materials": {
+          "concrete": 5,
+          "glass": 0,
+          "metal": 0,
+          "wood": 0,
+          "soil": 0,
+          "unknown": 0
+        },
+        "drawCalls": 5,
+        "budget": {
+          "dust": 48,
+          "fragments": 42,
+          "marks": 4
+        }
+      },
+      "reset": {
+        "events": 0,
+        "releaseEvents": 0,
+        "contactEvents": 0,
+        "skipped": 0,
+        "quality": "low",
+        "reducedMotion": false,
+        "dust": 0,
+        "fragments": 0,
+        "marks": 0,
+        "materials": {
+          "concrete": 0,
+          "glass": 0,
+          "metal": 0,
+          "wood": 0,
+          "soil": 0,
+          "unknown": 0
+        },
+        "drawCalls": 0,
+        "budget": {
+          "dust": 48,
+          "fragments": 42,
+          "marks": 4
+        }
+      }
+    }
+  ]
+}

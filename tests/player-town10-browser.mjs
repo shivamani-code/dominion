@@ -1,0 +1,42 @@
+import {createServer} from 'vite';
+import {chromium} from '@playwright/test';
+import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const existing=process.env.TOWN10_TEST_PORT;const navOnly=process.env.TOWN10_NAV_ONLY==='1';
+const s=existing?null:await createServer({configFile:false,logLevel:'error',server:{host:'127.0.0.1',port:0,strictPort:false}});
+const dir='docs/qa-town10-player';mkdirSync(dir,{recursive:true});
+let browser;
+try{
+ await s?.listen();const port=existing||s.httpServer.address().port;
+ const paths=[process.env['PROGRAMFILES(X86)']+'/Microsoft/Edge/Application/msedge.exe',process.env.PROGRAMFILES+'/Google/Chrome/Application/chrome.exe'];
+ const executablePath=existsSync(chromium.executablePath())?undefined:paths.find(existsSync);
+ browser=await chromium.launch({headless:true,channel:'msedge',args:['--disable-webgpu']});
+ const page=await browser.newPage({viewport:{width:1000,height:600}});
+ const pageErrors=[];page.on('pageerror',err=>pageErrors.push(err.message));
+ page.on('crash',()=>{console.error('Browser page crashed during map load');});
+ page.on('console',msg=>{if(msg.type()==='error')console.warn(msg.text());if(msg.text().includes('Town10 authored map adapter'))console.log(msg.text())});
+ const asset=process.env.TOWN10_ASSET;
+ const params=new URLSearchParams();if(asset)params.set('asset',asset);if(navOnly)params.set('navOnly','1');
+ await page.goto('http://127.0.0.1:'+port+'/tests/player-town10-lab.html?'+params,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!(window.lab||window.labError),{},{timeout:420000});
+ const error=await page.evaluate(()=>window.labError);assert(!error,error);
+ const state=()=>page.evaluate(()=>window.lab.snapshot());
+ const step=(n)=>page.evaluate(n=>window.lab.step(n),n);
+ const reset=()=>page.evaluate(()=>window.lab.p.reset());
+ const result=await page.evaluate(()=>({stats:window.lab.stats,timing:window.lab.perf}));console.log(JSON.stringify(result,null,2));
+ assert(result.stats.collisionTriangles<=480000);assert(result.stats.detachable>0);assert(result.stats.groundTriangles>0);
+ const samples={};
+ const record=async(name)=>{const rendered=await page.evaluate(()=>window.lab.render());samples[name]={...await state(),rendered};if(!navOnly)await page.screenshot({path:dir+'/'+name+'.jpg',type:'jpeg',quality:89});};
+ const travel=async(key,n)=>{await page.keyboard.down(key);const timing=await step(n);await page.keyboard.up(key);await step(10);return timing;};
+ await step(60);await record('01-spawn');
+ const start=samples['01-spawn'];assert(start.loaded,start.assetError);
+ const dist=(a,b)=>Math.hypot(a.position[0]-b.position[0],a.position[2]-b.position[2]);
+ const walkMs=await travel('w',120);await record('02-walk');assert(dist(start,samples['02-walk'])>5);
+ await reset();await travel('d',60);await record('03-strafe');assert(dist(start,samples['03-strafe'])>2);
+ await reset();await page.keyboard.press('Space');await step(15);const jump=await state();assert(jump.position[1]>start.position[1]+.6);await step(120);const landed=await state();assert(Math.abs(start.position[1]-landed.position[1])<.1);
+ await page.keyboard.press('f');await travel('Space',120);await travel('w',100);await record('04-flight');assert(samples['04-flight'].flying&&samples['04-flight'].position[1]>7);
+ await page.keyboard.press('f');await step(240);await record('05-land');assert(samples['05-land'].position[1]<samples['04-flight'].position[1]&&!samples['05-land'].flying);
+ const evidence={status:'pass',asset:asset||'local authored Town10 v5 evaluation',navigationOnly:navOnly,...result,walkMs,samples,jump,landed,pageErrors};
+ writeFileSync(dir+(navOnly?'/navigation-only-report.json':'/report.json'),JSON.stringify(evidence,null,2));console.log(JSON.stringify(evidence,null,2));
+}finally{await browser?.close();await s?.close()}
+

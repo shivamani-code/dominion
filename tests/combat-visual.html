@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><title>Sable Warden · motion test</title><style>*{margin:0}html,body{background:#101824}canvas{display:block}</style></head><body><script type="module">
+import * as T from 'three';
+import {createCombat} from '../src/combat.ts';
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,innerWidth/innerHeight,.1,80);
+const r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;document.body.appendChild(r.domElement);
+scene.background=new T.Color(0x3c5360);scene.fog=new T.FogExp2(0x3c5360,.016);
+scene.add(new T.HemisphereLight(0xe4efff,0xb69779,2.2));
+const sun=new T.DirectionalLight(0xffe6b9,3);sun.position.set(-2,8,8);sun.castShadow=true;sun.target.position.set(4,1,-5);scene.add(sun,sun.target);
+const rim=new T.DirectionalLight(0xa6cfff,1.8);rim.position.set(8,5,-12);scene.add(rim);
+const ground=new T.Mesh(new T.PlaneGeometry(90,90),new T.MeshStandardMaterial({color:0x626b66,roughness:.85}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const pos=new T.Vector3(4,0,-3.4), f=new T.Vector3(0,0,-1), seed=new T.Vector3(4,1.4,-5.5);const events=[];
+const c=createCombat(scene,{position:pos,forward:f,aimPoint:()=>seed.clone(),cast:()=>{}},()=>0,(k)=>events.push(k));
+const loaded=await c.enemyReady; if(!loaded)throw new Error('Enemy GLB failed'); const actor=scene.getObjectByName('Sable Warden'); const draw=()=>{camera.position.copy(actor.position).add(new T.Vector3(1.62,1.45,5.12));camera.lookAt(actor.position.clone().add(new T.Vector3(0,1.16,0)));r.render(scene,camera);};
+window.lab={tick:(n)=>{for(let i=0;i<n;i++)c.update(1/60);draw();return {state:c.getState(),events:[...events]};},trigger:c.trigger,reset:()=>{c.reset();draw();},name:actor.name,loaded:c.enemyLoaded(),stats:()=>{const root=actor.getObjectByName('Sable Warden imported mech'), meshes=[];root.traverse(o=>{if(o.isSkinnedMesh)meshes.push({name:o.name,bones:o.skeleton.bones.length,visible:o.visible});});return meshes;}};draw();
+</script></body></html>
+

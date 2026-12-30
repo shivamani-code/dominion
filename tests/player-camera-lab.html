@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body><canvas id="c"></canvas>
+<script type="module">
+import {Scene,PerspectiveCamera,Box3,Vector3,Group,Mesh,BoxGeometry} from 'three';
+import {createPlayer} from '/src/player.ts';
+const scene=new Scene(), camera=new PerspectiveCamera(62,16/9,.07,150), canvas=document.querySelector('#c');
+const group=new Group();const floor=new Mesh(new BoxGeometry(40,.5,40));floor.position.y=-.25;group.add(floor);
+const actors=[];
+const p=await createPlayer(scene,camera,canvas,new Vector3(0,0,0),()=>[],{surface:group,getCameraColliders:()=>actors});
+window.lab={setActor:(min,max)=>{actors.length=0;if(min)actors.push(new Box3(new Vector3(...min),new Vector3(...max)))},step:(frames)=>{for(let i=0;i<frames;i++)p.update(1/60);},snapshot:()=>({p:p.position.toArray(),camera:camera.position.toArray(),inside:actors.some(b=>b.clone().expandByScalar(.17).containsPoint(camera.position)),loaded:p.loaded()})};
+</script></body></html>

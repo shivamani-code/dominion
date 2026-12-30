@@ -1,0 +1,243 @@
+/* The world-mode belt leaves the panorama open. All rules are scoped; the
+   existing V6 duel and feel sandbox retain their approved layouts. */
+.ds-world { --dw-line:rgba(193,220,185,.36);--dw-green:#bcf3a9;--dw-dark:rgba(5,16,11,.86); }
+.dw-belt{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));display:grid;justify-items:start;gap:7px;max-width:min(580px,calc(100vw - 260px));}
+.dw-brand{display:flex;align-items:baseline;gap:9px;color:#f1ead6;letter-spacing:.14em;font:600 19px/1.2 var(--dh-head);text-shadow:0 2px 4px #030904,0 0 12px #0008;}
+.dw-brand small{font:600 10px/1 var(--dh-mono);color:#d6e5d2;letter-spacing:.1em;}
+.ds-world .dw-powers{position:static;transform:none;display:flex;gap:6px;max-width:100%;}
+.ds-world .ds-power{position:relative;display:grid;place-items:center;padding:0;width:43px;height:45px;background:linear-gradient(155deg,#1b2921cf,#0b1712de);color:#b9cfbf;border:1px solid var(--dw-line);border-radius:7px;box-shadow:0 2px 5px #03090583;}
+.ds-world .ds-power svg{width:23px;height:23px;filter:drop-shadow(0 1px 1px #020a06);}
+.ds-world .ds-power-key{position:absolute;top:2px;left:4px;font-size:10px;line-height:1;color:#d4e7ce;}
+.ds-world .ds-power[aria-pressed=true]{border-color:#c2edae;background:linear-gradient(145deg,#335539d9,#12291bf0);box-shadow:inset 0 -2px #b5eba2,0 2px 7px #02100a;color:#e6ffd8;}
+.ds-world .ds-power[data-recovering=yes] svg{opacity:.42;}
+.ds-world .dw-cool{position:absolute;bottom:2px;right:5px;font:600 10px var(--dh-mono);color:#e6dec7;}
+.ds-world .ds-selection{position:static;transform:none;text-align:left;justify-items:start;max-width:min(500px,calc(100vw - 245px));padding-left:1px;gap:2px;}
+.ds-world .ds-selection b{font-size:20px;letter-spacing:.012em;color:#f1f2dd;}
+.ds-world .ds-selected-help{white-space:normal;max-width:100%;font-size:12px;line-height:1.3;min-height:2.6em;color:#e0efdf;}
+.ds-world .dw-actions button{background:#0c1b13ab;}
+.ds-world .dw-actor{top:max(75px,calc(env(safe-area-inset-top) + 60px));left:auto;right:max(20px,env(safe-area-inset-right));}
+.ds-world .ds-aim{width:10px;height:10px;opacity:.85;}
+.ds-world .ds-aim i{height:2px;width:2px;border-radius:100%;background:#eefae3;}
+.ds-world .ds-aim span{height:10px;width:10px;border:1px solid #e7f2e4a0;border-radius:50%;background:none;box-shadow:none;}
+.ds-world[data-target-hit=yes] .ds-aim span{border-color:#c4f4b1;background:none;}
+.ds-world .ds-charge{top:auto;bottom:10.8%;width:min(168px,26vw);transform:translateX(-50%);text-shadow:0 1px 3px #07130c;}
+.ds-world .dw-status{bottom:max(22px,env(safe-area-inset-bottom));left:max(22px,env(safe-area-inset-left));padding:6px 8px;min-width:180px;border:0;border-left:2px solid #afcda84d;background:linear-gradient(90deg,#091a12a5,#0a1a1250,transparent);border-radius:0;}
+.dw-world-state{font:600 11px/1.2 var(--dh-mono);color:#e9e7c3;}
+.dw-bottom{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));right:max(23px,env(safe-area-inset-right));display:grid;justify-items:end;gap:3px;text-shadow:var(--ds-shadow);color:#ecf1e6;}
+.dw-bottom small{font:11px/1.35 var(--dh-mono);}
+.dw-bottom small:first-child{font:500 15px/1.15 var(--dh-head);letter-spacing:.04em;}
+.dw-bottom span{color:#c4f0b6;}
+.ds-world .ds-feedback{border:1px solid #b3c9ad40;background:#07150ebd;font:600 12px/1.3 var(--dh-type);letter-spacing:.06em;}
+.ds-world .dw-manual{width:min(720px,calc(100vw - 30px));padding:22px 24px;background:linear-gradient(135deg,#16291ff5,#0b1813fa 70%);border-top:2px solid #bdd4b0;}
+.dw-tabs{display:flex;gap:6px;margin:13px 0 16px;flex-wrap:wrap;}
+.dw-tabs button,.dw-pause-actions button{padding:8px 12px;font-size:13px;}
+.dw-tabs button:first-child{border-color:#b8d7b1;background:#223e2b;}
+.dw-pause-actions{display:flex;gap:7px;flex-wrap:wrap;}
+.dw-book{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.dw-book .dw-book-power{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:start;gap:8px;text-align:left;padding:9px 10px;min-height:91px;}
+.dw-book .dw-book-power svg{width:24px;height:24px;color:#c2e9ac;margin-top:5px;}
+.dw-book .dw-book-power>span{display:grid;gap:3px;min-width:0;}
+.dw-book .dw-book-power b{color:#f1eedc;font:600 15px/1.2 var(--dh-head);}
+.dw-book .dw-book-power small{color:#b9dcb4;font:600 9px var(--dh-mono);text-transform:uppercase;letter-spacing:.1em;}
+.dw-book .dw-book-power span>span{font:11px/1.4 var(--dh-type);color:#d0dfd1;}
+.dw-book .dw-book-power[aria-pressed=true]{border-color:#b9e4a9;background:linear-gradient(135deg,#264732,#122a1c);}
+.dw-manual kbd{font:10px var(--dh-mono);color:#dcebd7;padding:3px 5px;border:1px solid #a8c6a34f;border-radius:2px;}
+.ds-world[data-hud-hidden=yes][data-phase=play]>:not(dialog):not(.ds-curtain){display:none!important;}
+@media(max-width:760px){
+ .dw-belt{left:12px;top:10px;max-width:calc(100vw - 24px);gap:6px;}
+ .dw-brand{font-size:15px;}.dw-brand small{font-size:9px;}
+ .ds-world .dw-powers{gap:4px;}.ds-world .ds-power{width:35px;height:38px;border-radius:5px;}.ds-world .ds-power svg{width:19px;height:19px;}
+ .ds-world .ds-selection{max-width:calc(100vw - 24px);}.ds-world .ds-selection b{font-size:17px;}.ds-world .ds-selected-help{font-size:11px;}
+ .ds-world .dw-actions{top:9px;right:12px;}.ds-world .dw-actions button{gap:3px;padding:4px 5px;font-size:10px;}
+ .dw-bottom{bottom:12px;right:12px}.dw-bottom small{font-size:9px}.dw-bottom small:first-child{font-size:12px}
+ .ds-world .dw-status{bottom:12px;left:12px;min-width:130px}.dw-world-state{font-size:9px}
+ .dw-book{grid-template-columns:1fr;}.dw-book .dw-book-power{min-height:75px}.ds-world .dw-manual{padding:17px 18px}
+}
+@media(max-width:390px){.dw-brand small{display:none}.ds-world .ds-power{width:33px;height:35px}.ds-world .dw-actions button{padding:3px 4px}.ds-world .dw-actions button span{font-size:8px;}}
+@media(max-height:500px){.dw-belt{top:8px;gap:4px}.dw-brand{font-size:14px}.ds-world .ds-power{height:34px;width:35px}.ds-world .ds-power svg{width:18px;height:18px}.ds-world .ds-selection b{font-size:14px}.ds-world .ds-selected-help{font-size:10px;min-height:0}.ds-world .ds-onboard{bottom:56px}.ds-world .ds-feedback{bottom:66px}}
+
+.ds-world .dw-powers .ds-power[hidden]{display:none}
+.ds-world .dw-reserve{color:#bcf8d8}
+.ds-world .dw-brand,.ds-world .ds-selection{background:linear-gradient(95deg,#071611dd 10%,#07161194 82%,transparent);padding:5px 22px 5px 8px;border-left:2px solid #9db7a0}
+.ds-world .ds-selection{width:min(396px,calc(100vw - 52px));min-height:52px;white-space:normal;box-sizing:border-box}
+.ds-world .ds-selected-help{line-height:1.32;white-space:normal;font-size:13px;text-shadow:0 1px 3px #000;color:#e3eee4}
+.ds-world .dw-manual{overflow:auto;max-height:86vh}
+.ds-world .dw-book .dw-book-power{min-height:74px}
+.ds-world .dw-status,.ds-world .dw-bottom{padding:6px 10px;background:#04140fc4}
+@media(max-width:670px){.ds-world .dw-brand small{display:none}.ds-world .ds-selected-help{font-size:11px}}
+
+/* Slot 9 only: small aim readiness cue; does not steer or lock the camera. */
+.ds-world[data-siphon-lock=ready] .ds-aim i{background:#b8ff99;}
+.ds-world[data-siphon-lock=ready] .ds-aim span{border-color:#8ef9a3;box-shadow:0 0 6px #6ee9958c;}
+
+/* DOMINION open-world HUD – restrained forged-metal treatment, no simulation changes.
+   High-contrast information at screen edges; the center remains gameplay-first. */
+.ds-world{
+ --dw-ink:#06100d;
+ --dw-ivory:#f4eddb;
+ --dw-accent:#bfe3ad;
+ --dw-brass:#bdad78;
+ --dw-hair:rgba(197,218,187,.30);
+ --dw-shadow:0 1px 3px #020604,0 2px 8px #020604bd;
+}
+.ds-world .dw-belt{
+ top:max(20px,env(safe-area-inset-top)); gap:7px;
+ max-width:calc(100vw - 350px);
+}
+.ds-world .dw-brand{
+ background:linear-gradient(90deg,#06100dca,transparent);
+ border:0;border-bottom:1px solid #c1d3aa63;
+ padding:4px 12px 5px 0;gap:10px;
+ color:var(--dw-ivory);font-size:18px;letter-spacing:.18em;
+ text-shadow:var(--dw-shadow);
+}
+.ds-world .dw-brand small{font:600 10px/1.15 var(--dh-type);letter-spacing:.12em;color:#d6decf}
+.ds-world .dw-brand .dw-reserve{
+ color:var(--dw-accent);font-variant-numeric:tabular-nums;letter-spacing:.04em;
+ padding-left:9px;border-left:1px solid var(--dw-hair);min-width:62px;
+}
+.ds-world .dw-powers{gap:5px;}
+.ds-world .dw-powers .ds-power{
+ width:42px;height:46px;border-radius:2px;
+ border:1px solid #c0cbb044;background:linear-gradient(145deg,#0a1612d9,#030c0bd9);
+ box-shadow:0 2px 6px #0007;color:#c7d6c9;
+ isolation:isolate;
+}
+.ds-world .dw-powers .ds-power::after{
+ content:"";position:absolute;left:0;top:0;width:10px;height:1px;
+ background:#bac5a97d;pointer-events:none;
+}
+.ds-world .dw-powers .ds-power svg{width:21px;height:21px;filter:none;}
+.ds-world .dw-powers .ds-power[aria-pressed=true]{
+ color:#f1ffdc;background:linear-gradient(145deg,#314a2c,#0a2116);
+ border-color:#c6e3a6;
+ box-shadow:inset 0 -2px #c6e3a6,0 2px 8px #02100ad6;
+}
+.ds-world .dw-powers .ds-power[aria-pressed=true]::after{background:#e6f7bd;width:18px;}
+.ds-world .dw-powers .ds-power:focus-visible,.ds-world button:focus-visible{outline:2px solid #e4f6b5;outline-offset:2px;}
+.ds-world .dw-powers .ds-power:not([aria-pressed=true]):hover{background:#182c20e8;border-color:#c8e2af9c}
+.ds-world .dw-cool{font-variant-numeric:tabular-nums;color:#e3d0a1;font-size:10px}
+.ds-world .ds-selection{
+ background:linear-gradient(95deg,#07130fe0 0%,#07130f9c 68%,transparent);
+ border:none;border-left:1px solid #c2dba879;border-radius:0;
+ width:min(370px,100%);min-height:0;padding:5px 16px 7px 9px;gap:4px;
+}
+.ds-world .ds-selection b{color:var(--dw-ivory);font-size:19px;letter-spacing:.025em;text-shadow:var(--dw-shadow);}
+.ds-world .ds-selected-help{
+ min-height:0;max-width:100%;font:500 12px/1.35 var(--dh-type);
+ color:#e2ecd8;white-space:normal;text-shadow:var(--dw-shadow);
+}
+.ds-world[data-casting=yes] .ds-selection{border-color:#d9ffc0}
+.ds-world .dw-actions button{
+ background:linear-gradient(145deg,#111e18e8,#030b08d9);border:1px solid var(--dw-hair);
+ border-radius:2px;padding:6px 8px;gap:6px;color:#eee9da;
+}
+.ds-world .dw-actions button span{border:none;border-right:1px solid var(--dw-hair);padding:0 6px 0 0;color:#bcc7b0;}
+.ds-world .dw-actions button:hover{border-color:#c3e3a894;color:#f2ffdf;}
+.ds-world .dw-status{
+ width:210px;min-width:0;padding:9px 12px 8px 0;gap:6px;
+ background:linear-gradient(90deg,#060e0cf0,#060e0c95 74%,transparent);
+ border:0;border-bottom:1px solid #bdc99b65;border-radius:0;box-sizing:border-box;
+}
+.ds-world .ds-state{font:600 10px/1.1 var(--dh-type);letter-spacing:.09em;color:#ecebd8;}
+.ds-world .ds-flight{color:#c0ccb8;}
+.ds-world .ds-energy-value{font-variant-numeric:tabular-nums;color:#e8f3d7;}
+.ds-world .ds-energy-track{height:6px;border-radius:1px;background:#040a08d9;border:1px solid #cad2b865;box-sizing:border-box;}
+.ds-world .ds-energy-track i{border-radius:0;background:linear-gradient(90deg,#456d49,#9cce83 72%,#d3e6a7);}
+.ds-world .ds-pieces,.ds-world .dw-world-state{
+ font:600 10px/1.2 var(--dh-type);letter-spacing:.045em;color:#cdd9c6;
+ text-shadow:var(--dw-shadow);
+}
+.ds-world .dw-bottom{
+ background:linear-gradient(270deg,#06100de6,#06100d8f 70%,transparent);
+ border:0;border-bottom:1px solid #bacb9e65;border-radius:0;padding:8px 0 8px 15px;
+}
+.ds-world .dw-bottom small:first-child{font:600 15px/1.15 var(--dh-head);color:var(--dw-ivory)}
+.ds-world .dw-bottom small:last-child{font:500 10px/1.3 var(--dh-type);color:#d7e0d0}
+.ds-world .dw-bottom span{color:#dbefb7;font-weight:600}
+.ds-world .ds-onboard{background:#08120ed9;border:1px solid #becab252;border-radius:2px;gap:8px}
+.ds-world .ds-feedback{background:linear-gradient(90deg,transparent,#081610e8 12%,#081610e8 88%,transparent);border:0;border-bottom:1px solid #cad9af60;padding:7px 25px;}
+.ds-world .dw-manual{background:linear-gradient(145deg,#121e18fc,#07100dfb);border:1px solid #b9c6a570;border-top:2px solid #d8d3a2;border-radius:2px;}
+.ds-world .dw-tabs{border-bottom:1px solid #b6c5a13a;padding-bottom:11px;}
+.ds-world .dw-tabs button,.ds-world .dw-book .dw-book-power,.ds-world .dw-pause-actions button{border-radius:2px;}
+.ds-world .dw-book .dw-book-power{min-height:78px;background:linear-gradient(110deg,#18261e,#0a1711);border-color:#bac8a645;}
+.ds-world .dw-book .dw-book-power[aria-pressed=true]{border-color:#b9d999;background:linear-gradient(110deg,#2b402b,#0b1c13);}
+.ds-world .dw-book .dw-book-power small{font:600 10px var(--dh-type);letter-spacing:.08em;}
+.ds-world .dw-book .dw-book-power span>span{color:#dde4d8;font-size:12px;line-height:1.35;}
+.ds-world .dw-book .dw-book-power kbd{font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ .ds-world .dw-belt{max-width:calc(100vw - 24px);left:12px;top:max(51px,calc(env(safe-area-inset-top) + 44px));gap:5px}
+ .ds-world .dw-brand{font-size:15px;}
+ .ds-world .dw-powers{gap:4px;}
+ .ds-world .dw-powers .ds-power{width:35px;height:39px}
+ .ds-world .dw-powers .ds-power svg{width:18px;height:18px}
+ .ds-world .ds-selection{width:min(350px,calc(100vw - 28px));padding:5px 11px 6px 8px}
+ .ds-world .ds-selected-help{font-size:11px}
+ .ds-world .dw-actions{top:10px;right:12px}
+ .ds-world .dw-actor{top:55px;right:12px}
+ .ds-world .dw-status{width:156px}
+ .ds-world .ds-onboard{bottom:80px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 30px);box-sizing:border-box}
+}
+@media(max-width:500px){
+ .ds-world .dw-brand small:not(.dw-reserve){display:none}
+ .ds-world .dw-powers{max-width:100%;gap:4px}
+ .ds-world .dw-powers .ds-power{width:clamp(29px,9vw,37px);height:36px}
+ .ds-world .ds-selection b{font-size:16px}
+ .ds-world .dw-actions button{padding:5px 6px;font-size:10px;gap:4px}
+ .ds-world .dw-actions button span{font-size:9px;padding-right:4px}
+ .ds-world .dw-bottom{max-width:46vw;padding-left:6px}
+ .ds-world .dw-bottom small:first-child{font-size:12px;}
+ .ds-world .dw-bottom small:last-child{font-size:9px}
+}
+@media(max-height:500px){
+ .ds-world .dw-belt{top:max(10px,env(safe-area-inset-top));gap:5px;max-width:calc(100vw - 210px)}
+ .ds-world .dw-brand{font-size:14px;padding:0 8px 4px 0}
+ .ds-world .dw-powers .ds-power{width:33px;height:34px}
+ .ds-world .ds-selection b{font-size:15px}
+ .ds-world .ds-selected-help{font-size:10px}
+ .ds-world .ds-onboard{bottom:66px}
+}
+@media(max-width:550px) and (max-height:500px){
+ .ds-world .dw-belt{top:43px;max-width:calc(100vw - 24px)}
+}
+/* Game-first HUD. The complete power strip and diagnostic state still exist in
+   the Codex/settings; retain only the equipped ability and essential vitals. */
+.ds-world[data-minimal=yes] .dw-brand,
+.ds-world[data-minimal=yes] .dw-bottom,
+.ds-world[data-minimal=yes]:not([data-reserve-watch=yes]) .ds-selected-help,
+.ds-world[data-minimal=yes] .ds-pieces,
+.ds-world[data-minimal=yes] .dw-world-state,
+.ds-world[data-minimal=yes] .ds-flight,
+.ds-world[data-minimal=yes] .dw-actions button:not([data-action=pause]),
+.ds-world[data-minimal=yes] .dw-powers .ds-power:not([aria-pressed=true]),
+.ds-world[data-minimal=yes][data-freecast=yes] .ds-energy-track,
+.ds-world[data-minimal=yes][data-freecast=yes] .ds-state,
+.ds-world[data-minimal=yes] .ds-charge>span{display:none!important}
+.ds-world[data-minimal=yes] .dw-belt{top:auto;bottom:max(78px,calc(env(safe-area-inset-bottom) + 64px));left:max(22px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;max-width:calc(100vw - 44px);width:auto;padding:0;background:none}
+.ds-world[data-minimal=yes][data-freecast=yes] .dw-belt{bottom:max(55px,calc(env(safe-area-inset-bottom) + 40px))}
+.ds-world[data-minimal=yes] .dw-powers .ds-power[aria-pressed=true]{width:34px;height:34px;border:1px solid #c7e6a5a1;background:#0b1a12ac;box-shadow:0 1px 5px #0005}
+.ds-world[data-minimal=yes] .dw-powers .ds-power[aria-pressed=true] svg{width:19px;height:19px}
+.ds-world[data-minimal=yes] .ds-power-key{font-size:8px;left:3px;top:2px}
+.ds-world[data-minimal=yes] .ds-selection{background:none;border:0;padding:0;margin:0;min-width:0;width:auto;text-shadow:0 1px 2px #000,0 2px 8px #000b}
+.ds-world[data-minimal=yes] .ds-selection b{font:600 12px/1.25 var(--dh-type);letter-spacing:.01em;color:#e7efdb}
+.ds-world[data-minimal=yes] .dw-status{bottom:max(17px,env(safe-area-inset-bottom));left:max(22px,env(safe-area-inset-left));width:182px;min-width:0;background:none;border:0;padding:0;gap:4px;text-shadow:0 1px 4px #000}
+.ds-world[data-minimal=yes] .ds-state{justify-content:flex-end;font-size:9px;letter-spacing:.02em}
+.ds-world[data-minimal=yes] .ds-energy-track{height:3px;border:0}
+.ds-world[data-minimal=yes][data-reserve-watch=yes] .ds-selected-help{
+ display:block;max-width:min(320px,calc(100vw - 100px));color:#c2eddb;
+ font:550 11px/1.35 var(--dh-type);font-variant-numeric:tabular-nums;white-space:normal;
+ text-shadow:0 1px 3px #000,0 1px 7px #000;
+}
+.ds-world[data-minimal=yes] .dw-actions{top:max(14px,env(safe-area-inset-top));right:max(17px,env(safe-area-inset-right));gap:0}
+.ds-world[data-minimal=yes] .dw-actions button[data-action=pause]{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;padding:4px;background:#08141180;border:1px solid #d7dfd04d;color:#eee}
+.ds-world[data-minimal=yes] .dw-actions button[data-action=pause] svg{width:17px;height:17px}
+.ds-world[data-minimal=yes] .ds-charge{top:calc(50% + 17px);bottom:auto;opacity:.95}
+.ds-world[data-minimal=yes] .ds-charge>div{height:3px;width:49px}
+.ds-world[data-minimal=yes] .ds-feedback{bottom:7.2%;padding:3px 11px;background:none;border:none;letter-spacing:0;text-shadow:0 1px 5px #000;font-size:11px;max-width:56vw}
+.ds-world[data-minimal=yes] .ds-onboard{bottom:21px;border:0;background:none;padding:3px 7px;text-shadow:0 1px 4px #000;font-size:10px}
+.ds-world[data-minimal=yes] .dw-actor{top:125px;right:16px}
+@media(max-width:760px){.ds-world[data-minimal=yes] .dw-belt{left:12px;bottom:76px}.ds-world[data-minimal=yes][data-freecast=yes] .dw-belt{bottom:49px}.ds-world[data-minimal=yes] .dw-status{left:12px;bottom:12px;width:143px}.ds-world[data-minimal=yes] .ds-selection b{font-size:11px}.ds-world[data-minimal=yes] .dw-actions{right:12px;top:11px}}
+
+.ds-world .dp-level:not([hidden]){display:flex;align-items:center;gap:16px;margin:18px 0;color:#e5e8dc;font:500 15px/1.35 var(--dh-type)}
+.ds-world .dp-level input{accent-color:#98d8aa;flex:1;min-width:64px;min-height:28px;cursor:pointer}
+.ds-world .dp-level output{font-variant-numeric:tabular-nums;width:48px;text-align:right}

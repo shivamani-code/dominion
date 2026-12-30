@@ -1,0 +1,17 @@
+{
+  "placements": 13466,
+  "meshes": 1334,
+  "triangles_unique": 2097447,
+  "triangles_instances": 13691083,
+  "missing_payloads": [],
+  "materials_with_base_texture": 343,
+  "foliage_source_instances": 62221,
+  "foliage_preview_instances": 16966,
+  "material_override_variants": 495,
+  "errors": [],
+  "missing_textures": [],
+  "material_count": 439,
+  "images_count": 456,
+  "bin_bytes": 109646188,
+  "unique_tiles": 168
+}

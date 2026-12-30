@@ -1,0 +1,57 @@
+{
+  "mode": "cpu",
+  "chrome": "159.0.8154.113",
+  "adapter": {
+    "name": "",
+    "vendor": "nvidia",
+    "arch": "ampere",
+    "fallback": false
+  },
+  "baseline": {
+    "stats": {
+      "pieces": 73,
+      "active": 0,
+      "destroyed": 0,
+      "backend": "Rapier WASM (CPU)"
+    },
+    "colliders": 73,
+    "miss": 0
+  },
+  "hit": 10,
+  "after": {
+    "stats": {
+      "pieces": 73,
+      "active": 6,
+      "destroyed": 10,
+      "backend": "Rapier WASM (CPU)"
+    },
+    "colliders": 63,
+    "changed": 1121,
+    "finite": true
+  },
+  "reset": {
+    "stats": {
+      "pieces": 73,
+      "active": 0,
+      "destroyed": 0,
+      "backend": "Rapier WASM (CPU)"
+    },
+    "identical": true,
+    "colliders": 73,
+    "repeat": 10
+  },
+  "total": {
+    "stats": {
+      "pieces": 73,
+      "active": 73,
+      "destroyed": 73,
+      "backend": "Rapier WASM (CPU)"
+    },
+    "colliders": 0,
+    "finite": true
+  },
+  "messages": [
+    "warning: using deprecated parameters for the initialization function; pass a single object instead",
+    "warning: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127"
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "source": "/assets/environment-bistro/bistro-exterior.glb",
+  "mode": "cpu",
+  "browser": "159.0.8154.113",
+  "pre": {
+    "state": {
+      "stats": {
+        "pieces": 57,
+        "active": 0,
+        "destroyed": 0,
+        "backend": "Rapier WASM (CPU)"
+      },
+      "mat": true,
+      "moved": 0,
+      "restored": true,
+      "originalPanelVisible": true,
+      "colliderCount": 57
+    },
+    "names": [
+      "Bistro_Research_Exterior__lod0_Vespa_3937",
+      "Bistro_Research_Exterior_Paris_MenuSign_01a1_6107",
+      "Bistro_Research_Exterior_Paris_PlantPot_01A2_6139",
+      "Bistro_Research_Exterior_paris_Bistroawning_4095",
+      "Bistro_Research_Exterior_Paris_Table_01___6__6503",
+      "Bistro_Research_Exterior_Paris_PlantPot_01A_6135",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01___6__5921",
+      "Bistro_Research_Exterior_Paris_PlantPot_01A3_6141",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01___2__5913",
+      "Bistro_Research_Exterior_Paris_PlantPot_01A1_6137",
+      "Bistro_Research_Exterior_Paris_Table_01___2__6495",
+      "Bistro_Research_Exterior_Paris_MenuSign_01a_6105",
+      "Bistro_Research_Exterior_Paris_Table_01___5__6501",
+      "Bistro_Research_Exterior_Paris_PlantPot_01A4_6143",
+      "Bistro_Research_Exterior_paris_Bistroawning_4103",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01___5__5919",
+      "Bistro_Research_Exterior_paris_Bistroawning_4099",
+      "Bistro_Research_Exterior_Paris_Table_01___10__6493",
+      "Bistro_Research_Exterior_Paris_Table_01___7__6505",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01__5909",
+      "Bistro_Research_Exterior_Paris_Table_01__6491",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01___10__5911",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01___7__5923",
+      "Bistro_Research_Exterior_Paris_PlantPot_01A5_6145",
+      "Bistro_Research_Exterior_Paris_Table_01___4__6499",
+      "Bistro_Research_Exterior_paris_Bistroawning_4105",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01___4__5917",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01_5907",
+      "Bistro_Research_Exterior_Paris_Table_01___8__6507",
+      "Bistro_Research_Exterior_Paris_PlantPot_01A6_6147",
+      "Bistro_Research_Exterior_Paris_Table_01_6489",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01___8__5925",
+      "Bistro_Research_Exterior_Paris_Table_01___3__6497",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01___3__5915",
+      "Bistro_Research_Exterior_Paris_PlantPot_01A7_6149",
+      "Bistro_Research_Exterior_Paris_Table_01___9__6509",
+      "Bistro_Research_Exterior_Paris_BistroAwning_02B_4113",
+      "Bistro_Research_Exterior_Paris_Chair_01_Mesh_01___9__5927",
+      "Bistro_Research_Exterior_Paris_PlantPot_01A8_6151",
+      "Bistro_Research_Exterior_Paris_BistroAwning_02B1_4115",
+      "Bistro_Research_Exterior_Paris_BistroAwning_02B7_4127",
+      "Bistro_Research_Exterior_Paris_BistroAwning_02A_4107",
+      "Bistro_Research_Exterior_Paris_BistroAwning_02B5_4123",
+      "Bistro_Research_Exterior_Paris_BistroAwning_02B3_4119"
+    ],
+    "awning": "Bistro_Research_Exterior_Paris_BistroAwning_02B6_4125",
+    "miss": 0,
+    "panel": {
+      "chips": 13,
+      "materialMatch": true,
+      "uv": true
+    }
+  },
+  "hit": 1,
+  "after": {
+    "stats": {
+      "pieces": 57,
+      "active": 1,
+      "destroyed": 1,
+      "backend": "Rapier WASM (CPU)"
+    },
+    "mat": true,
+    "moved": 1,
+    "restored": false,
+    "originalPanelVisible": true,
+    "colliderCount": 56
+  },
+  "reset": {
+    "stats": {
+      "pieces": 57,
+      "active": 0,
+      "destroyed": 0,
+      "backend": "Rapier WASM (CPU)"
+    },
+    "mat": true,
+    "moved": 0,
+    "restored": true,
+    "originalPanelVisible": true,
+    "colliderCount": 57
+  },
+  "repeat": 1,
+  "total": {
+    "stats": {
+      "pieces": 57,
+      "active": 57,
+      "destroyed": 57,
+      "backend": "Rapier WASM (CPU)"
+    },
+    "mat": true,
+    "moved": 0,
+    "restored": false,
+    "originalPanelVisible": false,
+    "colliderCount": 0
+  },
+  "panelHit": 13,
+  "panelAfter": {
+    "stats": {
+      "pieces": 57,
+      "active": 7,
+      "destroyed": 13,
+      "backend": "Rapier WASM (CPU)"
+    },
+    "mat": true,
+    "moved": 0,
+    "restored": true,
+    "originalPanelVisible": false,
+    "colliderCount": 44
+  },
+  "panelReset": {
+    "stats": {
+      "pieces": 57,
+      "active": 0,
+      "destroyed": 0,
+      "backend": "Rapier WASM (CPU)"
+    },
+    "mat": true,
+    "moved": 0,
+    "restored": true,
+    "originalPanelVisible": true,
+    "colliderCount": 57
+  },
+  "msgs": [
+    "warning: using deprecated parameters for the initialization function; pass a single object instead"
+  ]
+}

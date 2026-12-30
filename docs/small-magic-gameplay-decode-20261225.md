@@ -1,0 +1,111 @@
+# DOMINION — Small Magic reference gameplay decode
+Date: 25 December 2026 · Source: Badri's Screen Recording 2026-12-25 173647.mp4
+
+## Executive finding
+Small Magic feels convincing because the world is a **persistent and interconnected simulation**, not because its graphics are photorealistic. It is actually highly stylized. Our realistic Town10 city can look better, but currently most of the world is static. The benchmark is: a player explores, affects the environment in multiple ways, reuses the consequences of earlier powers, moves through what changed, and restores the scene. Building that loop takes precedence over adding more bloom, static scenery, or spell icons.
+
+**Scope of this decode:** the entire 259.03-second, 1918×1078, 30 FPS recording; 130 timestamped overview frames sampled every 2 seconds, with closer half-second and 0.2-second visual sampling of important cast/motion/destruction windows. The time ranges are approximate. The audio stream exists but sound was not perceptually reviewed. The video demonstrates visible behavior; it does not reveal input telemetry, precise physics engines, force values, contact counts, gravity parameters, shader code, or fluid algorithms. No runtime files were changed for this analysis.
+
+## 1. Complete gameplay timeline
+| Time | Recorded action | What DOMINION needs to learn |
+|---|---|---|
+| 00:00–00:04 | Title over the actual meadow; immediately enters play. | A world-first title/start screen and fast entry to original sandbox. No empty dashboard. |
+| 00:04–00:28 | Travel along paths, stepping stones across shallow water (~00:10), a rapid white dash (~00:14–15), camera rotation around standing stones and toward landmark buildings. | Coherent traversable district, ground-aware movement, dodge/dash with camera catch-up, visible landmarks at every range. |
+| 00:29–00:40 | Fire aimed at tree/ground; visible launch at ~00:30.5, ignition by 00:31.5–32; flames spread to other grass, trees and house. | Impact changes material/fuel state. A projectile is not complete until it affects a real surface and leaves persistent damage. |
+| 00:40–00:52 | Frost, visible blue-white stream at 00:42–47.5 and localized vapor at target; nearby flames change; charred bare trees remain. | Continuous aimed cooling interacts with existing fire, leaves earlier damage intact, not a canned ice explosion. |
+| 00:54–01:14 | Wind gathers and emits broad forward streams; repeated casts accompany spreading fire fronts across grass. | Distinct directional airflow that acts on loose bodies, smoke and fire state. Exact spread multiplier is not inferable. |
+| 01:16–01:36 | Growth, green stream, sprouting vegetation and vines; areas turn green while neighboring damaged earth remains. | Targeted restoration of suitable vegetation/ground, not global reset or unrelated repair. |
+| 01:38–01:48 | Explosion: one distant area outlined by stacked rings (01:38.5–40.5), flash around 01:41, large luminous blast, smoke column, tower becomes rubble and vegetation stays aflame. | Large world-anchored anticipation → force event → physical aftermath. Beam/rubble breakup partly obscured by flash; do not infer exact weld solver. |
+| 01:50–02:06 | Singularity draws earlier material toward elevated purple core for many seconds, then contracts (~02:00.5), distorts/flashes, releases heterogeneous old rubble in broad arcs (02:02–04). | Existing bodies collected and rotated, then returned to ordinary gravity with conserved identity, collision and persistence. |
+| 02:07–02:14 | Tornado sky/ground telegraph, rotating funnel; planks and structural parts rise and spiral away. Windmill disappears; another structure survives. | A continuously acting upward/tangential force field, not a renamed radial blast. Limit its footprint. |
+| 02:18–02:24 | Time: cool/desaturated atmosphere and light particles; scene appears altered. | A time manipulation mechanic needs actual simulation-state effect. Exact pause/rewind is unproven in this clip. Never label a reset as rewind. |
+| 02:26–02:40 | Cleave: aiming star, luminous freeform/swept line, stylized wide release around 02:31–33; distant structures break and fragments tumble. Repeats ~02:38; local stones remain standing. | Swept-plane/volume collision query, selective damage along the line, persistent rubble, correct unaffected controls. |
+| 02:42–02:46 | Player stays in the transformed world; crater and damaged landscape remain. | Damage is a world state, not a special cinematic cutscene or short-lived decoration. |
+| 02:48–03:03 | Seekers: staff gathering, fan of multiple curved light trails; delayed distant hits and small fires; repeats. | Multiple genuinely separate trajectories and impact events; target acquisition algorithm is not proven by video. |
+| 03:04–03:16 | Starfall: visible sky-origin object at ~03:05.5 followed by impact/fire ~03:06; repeated around 03:09 and 03:14. | A meaningful delayed sky-origin cast with actual ground collision and shared persistent world impact, not only a particle shower. |
+| 03:18–03:30 | Fire Dome surrounds player with tall flame tongues. Player jumps above them; dark burnt ground remains when flames recede. | Player-centered area state with real environmental interaction. No shielding or immunity demonstrated. |
+| 03:32–03:44 | Repeated Explosion with aim/telegraph while player moves and jumps; large blast at different world points. | Casting and locomotion must work concurrently; repeatability is essential. |
+| 03:46–03:58 | Player approaches, enters and traverses clearly changed riverbank crater, steps around displaced slabs and water, continues to cast. | Actual mutable geometry AND collision/support; walking/jumping into changed terrain. Water appears lower in crater, not proof of fluid simulation. |
+| 04:00–04:16 | Another wizard appears; player stays mobile amid persistent scorch and cracks/debris; time aura/runic effect around characters. | Optional AI/ambient encounters without forcing a duel; player remains in control. |
+| 04:18–04:19 | Leaves fullscreen, pause menu: Resume / Reset meadow / Controls / Settings / Back to title. | Discoverable controls, pause/resume, reset and navigation, no intrusive persistent tutorial. |
+
+## 2. Controls and twelve distinct spell roles
+The recorded HUD shows 12 slots (including 0, minus and equals). The on-screen tutorial shows WASD, Shift dash/hold sprint, Space jump, LMB cast/hold, number keys or wheel, Tab book, V view, P pause, H hide. These labels are observed; no physical key telemetry was captured.
+
+| Slot/reference name | Observed role | Original Doom adaptation |
+|---|---|---|
+| 1 Fire | Aimed projectile, ignition and persistence | Focused energy/heat projectile that ignites suitable surfaces and source props. |
+| 2 Frost | Continuous projected blue spray, localized cooling | Cryogenic/arcane cooling stream interacting with same heat, not a generic damage bolt. |
+| 3 Wind | Directed streamlines and broad air effect | Kinetic gust with direction, force falloff and fire/smoke influence. |
+| 4 Growth | Green sustained stream, visible regrowth | Restoration field that repairs authentic vegetation/ground material state, not unrelated buildings. |
+| 5 Explosion | Marked distant target, substantial blast and aftermath | Large original arcane impact with visual timing linked to real structural/terrain events. |
+| 6 Singularity | Elevated field gathers existing pieces, then expels them | Develop current Grasp into sustained attract + orbit + lift + release. |
+| 7 Tornado | Tall rotating field lifts and scatters actual fragments | Vortex with upward and tangential forces, reusing the same physics bodies. |
+| 8 Time | Desaturation, pale motes/runes; precise time behavior unclear | Explicit slow/freeze initially; only name a rewind ability if actual bounded history is implemented and tested. |
+| 9 Cleave | Broad, aimed directional cut followed by displaced debris | Original plane-sweeping spatial disruption constrained by actual intersected source bodies. |
+| 0 Starfall | Delayed descending impact from the sky | Distinct aerial-origin delayed energy strike, actual contact and aftermath. |
+| - Seekers | Multiple arcing projectiles/late hits | Actual multi-projectile trajectories with separate physical hit/target resolution. |
+| = Fire Dome | Area around caster burns and persists as scorch | Sustained local area effect with clear state coupling, not purely a bright bubble. |
+
+Do not reproduce the original names, icons, rune designs, music or character likeness merely to imitate quality. Keep original DOMINION identity, realistic authentic city and existing Doom model. The aim is functional and experiential inspiration, not an exact game copy. These are fictional game mechanics, not real-world effects.
+
+## 3. Movement, animation and camera — exact findings
+- Reference third-person silhouette normally occupies ~22–35% of frame height, typically x~42–48%, feet near 90–97% height; free orbit shows sides and three-quarter pose, not a giant back/cloak filling the screen. DOMINION's previous sandbox was closer to ~39% character height.
+- 00:07.6–08.2 and 00:08.8–09.2: short leap cycles; staff/arm lifts, knee tucks, then naturally returns to jog. 00:10.2–11.4 stepping stone/water traversal uses the same motion.
+- 00:14.6 run →14.8–15.2 rapid white motion/dash cue, camera lags and catches up smoothly over ~0.4–0.6s →15.4–15.6 ordinary run resumes. Similar 23.8–24.6, 04:10–10.6 burst. Distinguish actual input from visible movement: dash is inferred from cue and tutorial.
+- 00:22.6–23.4 fast orbit between tower and trees, character remains readable.
+- 00:29.2–29.6 staggered ready stance; 30.6–31.0 arm/staff release; resets around 31.2 while target effect continues.
+- 01:50–02:00.6 sustained vertical staff/open-body posture; contracting field and delayed release occur after player pose begins recovering.
+- 03:21.4–22.8 vertical jump above fire. Nearby monolith/flame sometimes entirely obscures character (03:20–21.2, 03:23–26), a flaw we should avoid.
+- 03:35.2–37.2: windup, jump and dash while target rings remain active. 03:47–49.6 and 03:51.2–53.0 likewise show movement while holding an ability, including crossing water into broken ground.
+- 04:14.4–15.6 vertical rise with time aura; grounded near another character by ~04:16.6. No continuous toggle flight demonstrated; our F flight remains a character-specific extension.
+
+**Implement:** layered motion state (ground/air/dash/flight) independent of cast state (idle/anticipate/hold/release/recover); distance-driven planted gait and collision-checked dash already present, improve transitions, body orientation relative to aim, separate upper-body cast blend over running/jumping, and cast hand alignment. Use time-normalized animation, never distort skin or scale joints. Camera target follows avatar using critically damped position with obstruction safety; yaw/pitch and actual aim stay synchronized. Target 25–30% screen height during travel, wider for major cast, user-adjustable first-person/third-person. Preserve genuine collision on deformed ground and cut clear sight around obstacles. No camera input takeover.
+
+## 4. Graphics, staging, material and VFX
+The source is **stylized**, with warm sunshine/cool blue sky, vivid material contrasts, diffuse daylight, grass/foliage coverage, coherent shadows and an unobstructed view of three depth layers (foreground path/river/plants, identifiable structures, distant hills). It has a coherent, living space rather than a large empty map. The same vista remains recognizable as it changes. It does not prove physically accurate rendering or ray tracing.
+- Design a natural realistic Town10 plaza/intersection, with a clear close target (shelter/prop tree), middle-distance cluster, and distant major façade visible from spawn. Place readable target progression on existing street paths, not procedural replacement city.
+- Keep the authored geometry, improved source textures, HDR daylight and genuine shadows. Avoid making everything metallic/opaque; use actual glass material semantics. Ensure near/mid/far silhouettes and shadow contact. Add original ambient motion only if believable.
+- Major casts have distinct staged anticipation, body posture, target marker, release, travel/impact, aftermath and return to ordinary lighting. Explosion uses layered world-space cues and changing atmosphere, a rapidly expanding visible impact then rising dust/smoke. Singularity uses localized rotating dark core, inward trails and a separate outward release. Tornado uses moving funnel and airborne fragments. Cleave uses directional arc and a quick geometry-aligned release. Give DOMINION original visual languages using appropriate light, dust, contact state, not copying symbols or flooding screen with bloom.
+- Visual effects must be driven by verified world events. Persistent smoke, fire/scorch, rubble, deformation and later interaction should remain after the energy effect fades.
+- Keep compact ability switching with current name, selected state and minimal overlays. Full ability book with hold/release information; number keys and wheel; hide HUD and controls; pause/resume and reset. Do not force a fight in sandbox.
+- Design sound eventually from original material-aware contact SFX, charge loop, cast release, low-end impact and debris collisions. Audio specifics are recommendations; this audit did not perceptually review recording audio.
+
+## 5. Physics and world-state architecture
+Keep the working V6 city and the opt-in sandbox as a reversible baseline. Existing native QA: 317 candidates, 163 support-linked components across 7 source assemblies; 27/28 integrated 1080p tests passed before local repair fix, held power/grasp/re-hit/roof+façade cascades and global reset verified, local repair subsequently CPU-verified. Native Medium measured ~79 FPS idle and 46–74 FPS during attacks with camera capture. Those are real strengths, but not Small Magic parity.
+
+### P0: one authoritative reactive world-state system
+- Stable source ID for every interactive prop/vegetation instance/structure/terrain cell. Central fixed-rate, bounded state update (e.g., 8–12 Hz starting proposal): heat, fuel, wet/cooling, char, foliage/growth, structural intact/released and transform.
+- Apply events at actual contact/field intersection. Material-specific susceptibility: foliage/wood burn; concrete/asphalt surface scorch but do not generically burn away; metal/glass behave differently. Fire spreads locally and persists after cast; frost cools/suppresses same cells; gust modifies local spread direction and loose body motion; restoration targets existing charred vegetation and suitable ground, not unrelated objects.
+- Town10 source already has separate cypress/aporosa/palm leaf vs trunk/bark primitives and original grass instances. Use original source placements/UVs/materials, changing source leaf instance state while trunks remain; no fabricated city model. Restore exact original slots. Affected cells/IDs are separate from visual particle counts.
+- Persistent, spatially local effects and shared reset. Keep all unchanged outside footprint.
+
+### P0: structural and ground interaction, not bigger fake blasts
+- Increase authentic district connected structures beyond curated test pieces; original source fragments/UVs must remain. Current support-graph cascade uses actual rigid bodies but is not native load-measured welds. Evaluate solver-supported breakable joints and stress response separately; compare stability/release budgets. Use active island sleeping/re-awakening and source-body identity, collision, secondary contact and restore. Never claim full skyscraper collapse when only a local facade falls.
+- Prototype one realistically bounded authentic roadway/plaza or park ground patch: subdivide the original source mesh surface (preserve external boundaries/UVs), maintain the same deformation in render AND collision queries, exposed substrate plus original fragments represented by physical bodies. Changed slope must be traversable, with valid player/camera landing and no invisible floors. Only use water at authentic shoreline/fountain or source-supplied water, not an invented river. Visual puddle or decal is not a crater; do not claim fluid simulation.
+- Expand force API into shared field (attract/orbit/lift/vortex/wind/repulse, deterministic time step, bounded acceleration and body budget). Grasp already proves same source body can be pulled/released; increase scope while preserving existing IDs and collisions.
+- Directional swept-plane spatial query for Cleave-style ability. Impact scheduler for multiple/sky-origin delayed contacts. Time modifies actual simulation and/or valid history rather than just the lighting.
+- Preserve safe local repair transaction: refuse if player overlaps restored geometry; restore necessary local conflicting bodies coherently, preserve distant damage; show refusal reason.
+
+## 6. Delivery plan and acceptance gates — proposed, not reference measurements
+Do not try to immediately simulate every skyscraper or create twelve superficial labels. Deliver one complete connected **90-second playable scenario** at native 1080p Medium: roam → ignite → cool/fan/regrow → long-range major collapse/terrain change → manipulate old rubble with force field → directional interaction → walk into altered ground → restore. Then expand powers and areas. Build in an opt-in mode, keep stable production V6 on 5198, never install Unreal/Unity or paid assets.
+
+| Milestone | Measurable target for our game |
+|---|---|
+| Shared world state | Two combustible authored material types. Burning cell count grows beyond seeded cells without extra cast, e.g. ≥2× in 10–20s; persistent scorch/leaf state ≥30s. Directed cooling reduces affected heat/burning cells versus untreated control; gust changes actual trajectory/spread; restoration regrows ≥8 affected vegetation instances while unrelated structures stay damaged. Exact reset. |
+| Real structure/terrain | Large world-targeted impact hits at least two independent source groups, ≥30 original pieces including ≥10 causal secondary support losses, upper source motion significant (e.g. ≥10m where tall bay supports it); intact offset control unchanged. Ground demonstration ≥8×8m bounded patch, ≥0.6m measured render AND collision height delta, walk/hop/land in changed region, reset original geometry. |
+| Force ecosystem | Same ≥25 existing source-body IDs under sustained field, median distance to field falls ≥40%, several lifted vertically ≥2m, release same IDs outward and settle. Distinct vortex has measurable tangential/upward trajectories. No duplicated confetti or count-based claims without body identity. |
+| Distinct powers | Directional interaction hits aligned independent source pieces, offset controls untouched. Multiple projectiles create distinct actual collisions; delayed sky-origin attack contacts actual surface. Time slow/freeze changes physical rate, explicit recovery; no fake rewind. |
+| Cinematic feel | Visible real world aim/cast cue, anticipation, restrained impact beat, genuine dynamic result, persistent aftermath. Move/jump/dash while holding a cast; aim remains accurate; user can reduce flash/camera shake. |
+| Navigation & experience | Foreground/midground/distant authentic city vistas; readable movement, compact power belt + book/wheel, pause/hide/camera/reset; no forced opponent. Collision verification on original intact and modified terrain. |
+| Hardware budget | RTX 3050 laptop, 4GB VRAM/16GB RAM. Native 1080p Medium target ≥60 FPS idle, ≥35 FPS intense physical sequence; p95 target ≤33.4ms over ≥150 actual rAF intervals, record separately from capture overhead. No page errors, capped active bodies/FX and texture budgets. Test laptop only when safe; do not operate user's foreground mouse. |
+| Evidence | Real continuous browser video, not concept images; report timestamps, actual source IDs and transforms, direct vs secondary release, changed terrain/collision height, original reset, FPS/frame-time/VRAM and exact build URL. |
+
+**Bottom line:** do not judge this build by spell count or how bright an explosion is. Judge whether one power materially changes the scene, another can interact with that changed scene, and the player can then move through it naturally. This is the gap the actual recording establishes.
+
+
+### Implementation notes from the existing DOMINION source review
+Current player.ts is a good starting point, but the cast path forces whole-body aim yaw, and the distance gait is currently disabled by castTime; normal airborne jumps fall back to an idle-like pose. The next character pass should retain the actual stock rig with original leg IK, while filtering animation tracks into locomotion (legs/root) and action (spine/arms/head). Allow upper-body aim compensation and a readable 25–45° offset at idle; preserve actual travel heading while moving. Give distinct original pose families: short unilateral pulse, braced continuous stream, open bilateral gathering, sustained gravity field, defensive ward and local repair. Do not force the same generic held pose for everything. Normal jump needs real takeoff/apex/fall/landing blend driven by vertical motion. The actual current dash passed 4.12m in testing; a longer dash of ~0.22–0.28s (candidate 24–28m/s, **not measured reference speed**) may feel more responsive if collision-swept and tuned on the original map. Candidate camera response: modest dash-specific slower follow and transient wider FOV, then fast damped recovery. The target is legibility and responsive travel, not blindly zooming out: Doom's dark broad back cloak hides legs/arms more than the reference's side-on figure. Keep aim/focus and obstruction tests, original GLB checksum, no joint scale or stretching.
+
+Visual comparison must account for world scale: the recorded mage's size varies by motion; use scene-specific camera composition, action visibility, and a closer view only when helpful. Make a real city vista with reachable source targets visible, not a wall directly in front. Do not add expensive post-processing when precise material, state, motion and camera adjustments solve the issue.
+

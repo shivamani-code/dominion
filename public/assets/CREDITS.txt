@@ -1,0 +1,31 @@
+DOMINION — Private reference prototype
+
+Victor von Doom: user-supplied original victor_von_doom.glb; the original 131-joint skin, mesh topology, textures and UVs are retained. New animation clips and material scalar correction applied only to the derived game copy. Doctor Doom is a Marvel character; this is not licensed, endorsed, or approved for commercial distribution. Source permission must be verified before public release.
+
+AUTHORED ENVIRONMENT
+AMAZON LUMBERYARD BISTRO
+Authored by Amazon Lumberyard, Open Research Content Archive (ORCA), July 2017.
+https://developer.nvidia.com/orca/amazon-lumberyard-bistro
+Source archive: https://developer.nvidia.com/bistro
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Original license terms: accompanying LICENSE.txt.
+Changes: official exterior FBX imported into Blender; texture DDS/TGA resized and recompressed for glTF, DirectX normal maps flipped to OpenGL, metal/rough packed channels restored, metallic-roughness materials connected, glass adjusted for the exterior-only scene, glTF Draco compressed and static mesh draw batches added. Entire authored layout plus geometry/texture identities preserved. Game uses original movable objects and one source awning for fictional sandbox effects. No new buildings substituted. No endorsement implied.
+
+OPPONENT
+Humanoid mech from Godot Third Person Shooter demo: https://github.com/godotengine/tps-demo
+Model and asset copyrights (2018) Juan Linietsky, Fernando Miguel Calabro; CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Changes: removed weapon object, adapted existing source animation clips and embedded original PBR textures for the local magic combat sandbox. License included in assets/enemy/LICENSE.md; no source music.
+
+Lighting: Qwantani Sunset (Pure Sky), Greg Zaal and Jarod Guest, Poly Haven, CC0.
+https://polyhaven.com/a/qwantani_sunset_puresky
+Runtime: Three.js (MIT), three-avbd (MIT), Rapier (Apache 2.0).
+
+Optional CARLA Town10HD city: CARLA Team / Computer Vision Center, CC BY 4.0.
+https://github.com/carla-simulator/carla/
+Source USD export: NEWSLab National Taiwan University, https://huggingface.co/datasets/jerry73204/carla-0.9.16-isaac-usd
+See assets/environment-town10/CREDITS.txt and NOTICE.md for conversion details and attribution.
+
+Town10 daylight: Kloofendal 48d Partly Cloudy (Pure Sky), Poly Haven, CC0. https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Changes: original HDRI sky background retained; reduced solar disk only in separately derived 1K indirect-light texture, and matched real solar direction with geometric sun shadows.
+Kloofendal original photography: Greg Zaal; sky edits: Jarod Guest.

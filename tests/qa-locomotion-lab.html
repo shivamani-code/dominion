@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body style="margin:0">
+<canvas id="c" style="display:block;width:100vw;height:100vh"></canvas>
+<script type="module">
+import {Scene,PerspectiveCamera,BoxGeometry,BufferGeometry,Float32BufferAttribute,Mesh,Group,Vector3,Box3,MeshBasicMaterial,Quaternion} from 'three';
+import {createPlayer} from '/src/player.ts';
+// Isolated test world only. No WebGL/WebGPU renderer is constructed, and
+// geometry is explicitly synthetic collision QA, not represented as Town10 art.
+const mode=new URLSearchParams(location.search).get('fixture')||'flat';
+const scene=new Scene(),camera=new PerspectiveCamera(66,16/9,.07,290),canvas=document.querySelector('#c'),surface=new Group();
+const bounds=new Box3(new Vector3(-24,-4,-32),new Vector3(24,12,32)),solids=[];
+const box=(x,y,z,w,h,d,sourceMaterial,solid=false)=>{
+ const m=new Mesh(new BoxGeometry(w,h,d),new MeshBasicMaterial());m.position.set(x,y,z);m.userData.sourceMaterial=sourceMaterial;surface.add(m);
+ if(solid){m.updateWorldMatrix(true,false);solids.push(new Box3().setFromObject(m));}
+};
+let home=new Vector3(0,0,10);
+if(mode==='flat'){
+ box(0,-.1,0,48,.20,64,'MI_Road_01 Asphalt');
+}else if(mode==='curb'){
+ box(-6,-.1,0,20,.20,64,'MI_Road_01 Asphalt');
+ box(10,-.025,0,12,.35,64,'MI_Sidewalk_01 Concrete');
+ home.set(2.7,0,10);
+}else if(mode==='step'||mode==='stepLow'){
+ box(0,-.1,15,48,.20,30,'MI_Road_01 Asphalt');
+ const stepHeight=mode==='stepLow'?.20:.28;box(0,stepHeight/2-.26,-15,48,stepHeight+.52,30,'MI_Stairs_02 Stone'); // exact top .20 or .28; separate diagnostic limit
+ home.set(0,0,3.6);
+}else if(mode==='ramp'){
+ box(0,-.1,19.5,48,.2,25,'MI_Road_01 Asphalt'); // starts z7
+ box(0,.44,-14.5,48,1.12,35,'MI_Ramp_Stone'); // top1.0 ends z3
+ const g=new BufferGeometry();
+ // +Y-facing plane, bridge z7 y0 to z3 y1.0, original collider ramp.
+ g.setAttribute('position',new Float32BufferAttribute([-24,0,7,24,0,7,24,1,3,-24,1,3],3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
+ const m=new Mesh(g,new MeshBasicMaterial());m.userData.sourceMaterial='MI_Ramp_Stone';surface.add(m);home.set(0,0,9);
+}else if(mode==='wall'){
+ box(0,-.1,0,48,.2,64,'MI_Road_01 Asphalt');
+ box(0,1.5,4.5,4,3,.40,'MI_Concrete_02',true);
+ home.set(0,0,10);
+}else if(mode==='camera'){
+ box(0,-.1,0,48,.2,64,'MI_Road_01 Asphalt');
+ box(0,1.5,12.5,8,3,.42,'MI_Concrete_02',true);
+ box(4.5,1.5,9,.42,3,6,'MI_Concrete_02',true);
+ home.set(0,0,10);
+}
+const player=await createPlayer(scene,camera,canvas,home,()=>[],{surface,bounds,heading:0});
+let frame=0;const contacts=[];
+player.onContact((kind,d)=>contacts.push({frame,kind,surface:d?.surface,grounded:d?.grounded,strength:d?.strength,point:d?.position.toArray(),normal:d?.normal?.toArray(),from:d?.from?.toArray(),to:d?.to?.toArray()}));
+const rig=scene.getObjectByName('DoomVisual'),root=scene.getObjectByName('Player');
+const boneNames=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','RightToeBase','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'];
+const bones={};
+for(const n of boneNames)rig.traverse(o=>{if(new RegExp(n+'(?:_|$)').test(o.name))bones[n]=o;});
+for(let i=0;i<26;i++){player.update(1/60);frame++;}
+const initialLocals=Object.fromEntries(Object.entries(bones).map(([k,o])=>[k,{pos:o.position.toArray(),scale:o.scale.toArray()}]));
+const meshes=[];rig.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o);});
+const scratch=new Vector3();
+const vpos=(mesh,i,out=new Vector3())=>mesh.getVertexPosition(i,out).applyMatrix4(mesh.matrixWorld);
+const attrib=(a,i,j)=>j===0?a.getX(i):j===1?a.getY(i):j===2?a.getZ(i):a.getW(i);
+// Calibrate genuine outsole samples using the actual stock skinned mesh and
+// foot / toe joint influence, not ankle coordinates alone. The sampled vertex
+// identity stays fixed during every frame. Use lowest foot-weighted region.
+function calibrate(side){
+ const found=[];
+ for(let m=0;m<meshes.length;m++){
+   const mesh=meshes[m],ix=mesh.geometry.getAttribute('skinIndex'),w=mesh.geometry.getAttribute('skinWeight');
+   if(!ix||!w)continue;const good=new Set(mesh.skeleton.bones.map((b,i)=>new RegExp(side+'(?:Foot|ToeBase|Toe_End)(?:_|$)').test(b.name)?i:-1).filter(i=>i>=0));
+   if(!good.size)continue;
+   for(let i=0;i<w.count;i++){let sum=0;for(let j=0;j<4;j++)if(good.has(attrib(ix,i,j)))sum+=attrib(w,i,j);if(sum<.57)continue;
+     const p=vpos(mesh,i,scratch);if(p.toArray().every(Number.isFinite))found.push({m,i,p:p.toArray(),weight:sum});
+   }
+ }
+ if(!found.length)return {count:0,low:[],chosen:[]};
+ const min=Math.min(...found.map(t=>t.p[1])),near=found.filter(t=>t.p[1]<min+.055);
+ const unique=[...new Map(near.map(t=>[t.p.map(x=>Math.round(x/.003)).join(':'),t])).values()];
+ // Heel/toe and lateral corners: fixed IDs spread along real boot outsole.
+ unique.sort((a,b)=>a.p[2]-b.p[2]||a.p[0]-b.p[0]);
+ const chosen=[];
+ const n=Math.min(20,unique.length);for(let i=0;i<n;i++){const k=Math.round(i*(unique.length-1)/Math.max(1,n-1));chosen.push(unique[k]);}
+ // Keep minimum-y, most medial/lateral and front/back extreme samples too.
+ for(const axis of [0,1,2]){
+   const order=[...unique].sort((a,b)=>a.p[axis]-b.p[axis]);for(const r of [order[0],order.at(-1)])if(r&&!chosen.some(x=>x.m===r.m&&x.i===r.i))chosen.push(r);
+ }
+ return {count:found.length,low:unique.length,min,chosen:chosen.map(t=>({m:t.m,i:t.i,rest:t.p,weight:t.weight}))};
+}
+scene.updateMatrixWorld(true);
+const soles={Left:calibrate('Left'),Right:calibrate('Right')};
+const groundAt=(x,z,guess)=>{const start=new Vector3(x,Math.max(guess+2.5,player.position.y+1.9),z),d=player.raycastWorld(start,new Vector3(0,-1,0),7.5);return d===undefined?null:start.y-d};
+const sampleSide=(side)=>{
+ const refs=soles[side].chosen,points=refs.map(r=>vpos(meshes[r.m],r.i).toArray());
+ const min=points.length?points.reduce((a,b)=>a[1]<b[1]?a:b):null;
+ let mean=null;if(points.length){mean=[0,1,2].map(i=>points.reduce((n,p)=>n+p[i],0)/points.length)}
+ const g=min?groundAt(min[0],min[2],min[1]):null;
+ return {points,mean,min,ground:g,clearance:g==null||min==null?null:min[1]-g,ankle:bones[side+'Foot']?.getWorldPosition(new Vector3()).toArray(),toe:bones[side+'ToeBase']?.getWorldPosition(new Vector3()).toArray()};
+};
+const snapshot=()=>{
+ scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+ const p=player.position.toArray(),cam=camera.position.toArray(),eye=player.position.clone().add(new Vector3(0,1.70,0)),ray=camera.position.clone().sub(eye),length=ray.length();
+ const cameraHit=length>.001?player.raycastWorld(eye,ray.normalize(),length+.015):undefined;
+ const poses=Object.fromEntries(Object.entries(bones).map(([k,o])=>[k,{p:o.getWorldPosition(new Vector3()).toArray(),q:o.quaternion.toArray(),pos:o.position.toArray(),scale:o.scale.toArray()}]));
+ return {frame,position:p,forward:player.forward.toArray(),grounded:player.grounded(),flying:player.flying(),loaded:player.loaded(),assetError:player.assetError(),yaw:root.rotation.y,
+  camera:cam,eye:eye.toArray(),cameraDistance:length,cameraHit:cameraHit??null,cameraInsideSolid:solids.some(b=>b.containsPoint(camera.position)),
+  aimPoint:player.aimPoint(90).toArray(),aimDot:camera.getWorldDirection(new Vector3()).dot(player.forward),socket:player.castOrigin().toArray(),
+  ground:groundAt(p[0],p[2],p[1]),mobility:player.mobility(),soles:{Left:sampleSide('Left'),Right:sampleSide('Right')},pose:poses};
+};
+window.loco={mode,calibration:soles,initialLocals,contacts,player,reset:()=>{player.reset();contacts.length=0;frame=0;for(let i=0;i<22;i++){player.update(1/60);frame++;}},snapshot,
+ step:(n,stepSize=1)=>{const out=[];for(let i=0;i<n;i++){frame++;player.update(1/60);if((i+1)%stepSize===0)out.push(snapshot())}return out},
+ dispose:()=>player.dispose(),prepareCast:name=>player.prepareCast(name),releaseCast:name=>player.releaseCast(name)};
+</script></body></html>

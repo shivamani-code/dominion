@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Meridian Exchange · physics fixture</title><style>*{margin:0}body{background:#303d45}canvas{display:block}</style>
+<script type="module">
+import * as T from 'three';
+import {createDestruction} from '/src/destruction.ts';
+const scene=new T.Scene();scene.background=new T.Color(0x8095a1);
+const camera=new T.PerspectiveCamera(38,900/600,.1,160);camera.position.set(19,13,10);camera.lookAt(0,5.7,-18);
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(900,600);renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new T.HemisphereLight(0xffedda,0x6b8293,2.45));
+const key=new T.DirectionalLight(0xffdaab,3.2);key.position.set(-15,25,3);key.castShadow=true;key.shadow.camera.left=-26;key.shadow.camera.right=26;key.shadow.camera.top=26;key.shadow.camera.bottom=-26;key.shadow.mapSize.set(2048,2048);scene.add(key);key.target.position.set(0,0,-18);scene.add(key.target);
+const ground=new T.Mesh(new T.BoxGeometry(90,.2,90),new T.MeshStandardMaterial({color:0x3b4849}));ground.position.set(0,-.1,-18);ground.receiveShadow=true;scene.add(ground);
+const x=await createDestruction(scene);const group=scene.children.find(k=>k.name.includes('MERIDIAN')); const snap=()=>group.children.flatMap(k=>Array.from(k.instanceMatrix.array));const draw=()=>renderer.render(scene,camera);
+window.qa={x,snap,draw,hit:(radius=5,force=23)=>x.blast(new T.Vector3(0,3.3,-13.2),radius,force),miss:()=>x.blast(new T.Vector3(100,100,100),2,20),total:()=>x.blast(new T.Vector3(0,6,-18),40,100),step:async(n)=>{for(let i=0;i<n;i++){x.update(1/60);await new Promise(r=>setTimeout(r,16));}draw();},initial:snap()};draw();
+</script>
+

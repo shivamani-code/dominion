@@ -1,0 +1,169 @@
+{
+  "tests": [
+    {
+      "name": "Local wall breach",
+      "before": 1.3899993896484375,
+      "after": null,
+      "target": "harbour:202:34",
+      "passed": 3.128,
+      "direct": 1,
+      "secondary": 0,
+      "moved": 1,
+      "loose": 1,
+      "live": 1,
+      "shards": {
+        "live": 8,
+        "peak": 8,
+        "spawned": 8,
+        "cap": 24
+      },
+      "ms": 237.01
+    },
+    {
+      "name": "Detached roof apparatus",
+      "mast": "lost-support",
+      "direct": 1,
+      "secondary": 6,
+      "moved": 5,
+      "loose": 7,
+      "live": 0,
+      "shards": {
+        "live": 0,
+        "peak": 0,
+        "spawned": 0,
+        "cap": 24
+      },
+      "ms": 133.771
+    },
+    {
+      "name": "Wall carried by campaign building",
+      "wall": "town10:53:2273:-1:cell:2:3",
+      "attached": "harbour:53:50",
+      "lost": true,
+      "direct": 8,
+      "secondary": 8,
+      "moved": 15,
+      "loose": 16,
+      "live": 15,
+      "shards": {
+        "live": 0,
+        "peak": 0,
+        "spawned": 0,
+        "cap": 24
+      },
+      "ms": 171.765
+    },
+    {
+      "name": "Local building collapse",
+      "sections": 90,
+      "bearingHits": 24,
+      "gone": 90,
+      "remaining": [],
+      "nextDoor": 0,
+      "direct": 24,
+      "secondary": 66,
+      "moved": 90,
+      "loose": 90,
+      "live": 0,
+      "shards": {
+        "live": 0,
+        "peak": 24,
+        "spawned": 24,
+        "cap": 24
+      },
+      "ms": 714.902
+    },
+    {
+      "name": "Station span and express",
+      "viaduct": 2,
+      "express": 12,
+      "direct": 2,
+      "secondary": 103,
+      "moved": 105,
+      "loose": 105,
+      "live": 5,
+      "shards": {
+        "live": 0,
+        "peak": 0,
+        "spawned": 0,
+        "cap": 24
+      },
+      "ms": 896.977
+    },
+    {
+      "name": "Museum orbit",
+      "links": 56,
+      "direct": 2,
+      "secondary": 56,
+      "moved": 58,
+      "loose": 58,
+      "live": 0,
+      "shards": {
+        "live": 0,
+        "peak": 0,
+        "spawned": 0,
+        "cap": 24
+      },
+      "ms": 647.681
+    },
+    {
+      "name": "Observation skywalk",
+      "first": 2,
+      "second": 5,
+      "direct": 2,
+      "secondary": 83,
+      "moved": 83,
+      "loose": 85,
+      "live": 60,
+      "shards": {
+        "live": 0,
+        "peak": 24,
+        "spawned": 40,
+        "cap": 24
+      },
+      "ms": 1646.015
+    },
+    {
+      "name": "Safe repair of a broken window",
+      "blocked": "player-overlap",
+      "repaired": 1,
+      "restoredDistance": 1.39,
+      "direct": 1,
+      "secondary": 0,
+      "moved": 1,
+      "loose": 1,
+      "live": 0,
+      "shards": {
+        "live": 8,
+        "peak": 8,
+        "spawned": 16,
+        "cap": 24
+      },
+      "ms": 95.946
+    },
+    {
+      "name": "Rebuild supports before roof equipment",
+      "before": [
+        true,
+        true
+      ],
+      "restored": 2,
+      "code": "restored",
+      "direct": 1,
+      "secondary": 6,
+      "moved": 7,
+      "loose": 7,
+      "live": 2,
+      "shards": {
+        "live": 0,
+        "peak": 0,
+        "spawned": 0,
+        "cap": 24
+      },
+      "ms": 65.623
+    }
+  ],
+  "errors": [],
+  "backend": "Rapier WASM (CPU)",
+  "cap": 88
+}

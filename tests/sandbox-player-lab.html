@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body style="margin:0">
+<canvas id="c" style="display:block;width:100vw;height:100vh"></canvas>
+<script type="module">
+import {Scene,PerspectiveCamera,BoxGeometry,Mesh,Group,Vector3,Box3,MeshBasicMaterial} from 'three';
+import {createPlayer} from '/src/player.ts';
+const scene=new Scene(),camera=new PerspectiveCamera(62,16/9,.07,290),canvas=document.querySelector('#c'),surface=new Group();
+const geometry=(x,y,z,w,h,d,sourceMaterial)=>{const m=new Mesh(new BoxGeometry(w,h,d),new MeshBasicMaterial());m.position.set(x,y,z);m.userData.sourceMaterial=sourceMaterial;surface.add(m);};
+// Deterministic collider fixture (not claimed as Town10 map): road, raised
+// sidewalk, solid wall. Actual controller, actual model and exact navigation.
+geometry(0,-.1,0,8,.2,40,'MI_Road_01 T_Asphalt05_d');
+geometry(8,-.025,0,8,.35,40,'MI_Sidewalk_01 T_Sidewalk_01_d');
+geometry(0,1.5,2,3,3,.4,'MI_Concrete_02');
+const p=await createPlayer(scene,camera,canvas,new Vector3(0,0,10),()=>[],{surface,bounds:new Box3(new Vector3(-4,-1,-20),new Vector3(12,20,20))});
+const contacts=[];p.onContact((kind,d)=>contacts.push({kind,surface:d?.surface,grounded:d?.grounded,strength:d?.strength,point:d?.position.toArray()}));
+window.lab={p,contacts,step:n=>{for(let i=0;i<n;i++)p.update(1/60);},snapshot:()=>({p:p.position.toArray(),f:p.forward.toArray(),air:p.flying(),grounded:p.grounded(),loaded:p.loaded(),assetError:p.assetError(),camera:camera.position.toArray(),hand:p.castOrigin().toArray(),mobility:p.mobility(),contacts:contacts.slice(-16)})};
+</script></body></html>

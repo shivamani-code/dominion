@@ -1,0 +1,73 @@
+{
+  "passed": [
+    "crosshair ray intersects building",
+    "W against standing blocker",
+    "D strafe",
+    "jump + landing",
+    "flight lift/descent/landing",
+    "RMB drag-look",
+    "modal and blur release"
+  ],
+  "actualAssetLoaded": true,
+  "assetError": "",
+  "blocked": {
+    "p": [
+      0,
+      0,
+      0.34
+    ],
+    "f": [
+      0,
+      -0.024997395914712332,
+      -0.9996875162757026
+    ],
+    "air": false,
+    "loaded": true,
+    "assetError": "",
+    "camera": [
+      0.62,
+      1.8037391930460562,
+      4.488703192544167
+    ]
+  },
+  "hover": {
+    "p": [
+      0,
+      5.353039172852567,
+      8
+    ],
+    "f": [
+      0,
+      -0.024997395914712332,
+      -0.9996875162757026
+    ],
+    "air": true,
+    "loaded": true,
+    "assetError": "",
+    "camera": [
+      0.62,
+      6.901804669728367,
+      12.898468818332027
+    ]
+  },
+  "rotated": {
+    "p": [
+      0,
+      0,
+      8
+    ],
+    "f": [
+      0.2502690297856391,
+      0.01799902801574628,
+      -0.9680090122104461
+    ],
+    "air": false,
+    "loaded": true,
+    "assetError": "",
+    "camera": [
+      -0.4382230348712702,
+      1.6253260543827057,
+      12.172426411516591
+    ]
+  }
+}

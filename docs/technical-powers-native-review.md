@@ -1,0 +1,35 @@
+# Technical powers: native verification and targeted corrections (2026-12-26)
+
+## Verified baseline
+Actual current browser scene (not concept art), 1280 × 720 Medium, WebGPU on RTX 3050 laptop, CPU physics and ordinary mouse/keyboard inputs in one isolated headless browser. No diagnostic casts, teleports, artificial damage, original asset modifications or production rebuild. Recording captures genuine compositor frames; separate original WebAudio master captures use only the game's synthesized foley (no reference audio/music).
+
+Native report: [technical-powers-native-20261226/report.json](qa-town10-world/technical-powers-native-20261226/report.json). **15/16 checks passed, no page errors.** Three recordings: Sentinel 15.43 s / 453 frames, armor 10.94 s / 315 frames, radial 16.57 s / 483 frames. Peak sampled memory 2537 / 4096 MiB GPU, minimum free RAM 3729 MiB; no performance claim from recording intervals. Browser closed normally.
+
+| Power | Real witnessed behavior | Visual limitation | Evidence |
+| --- | --- | --- | --- |
+| 7 Sentinel Command | Same sable-01 fallen robot wakes (riseCount 1); seven live socket paths during rise; moves 1.21 m; independent projectile shot/hit; direct one source piece released, four HUD total including consequences. | Readable grounded circuit and staged green light; model is the current original industrial robot, not movie-quality recreation. | p07-original-fallen, p07-ground-circuit, p07-socket-rise, p07-optic-online, p07-commanded-move, p07-command-impact JPGs; sentinel-revival.mp4 and separate original-audio.webm. |
+| 0 Armor Recall | Real barrier hit detaches left-bracer-01 onto the real road; physical homing, 12 positions in trail, 7.081 m total travel, same ID, 1 dock, zero final dock and angle error, guard only restored after arrival. | **Failed original texture match**: the 871 exact source triangles and closed physical geometry were present, but fallback material used because visual lookup searched separate combat root. Ordinary third-person footage small; object cannot be presented as a clear professional close-up. | p00-real-barrier-contact, p00-source-armor-ground, p00-physical-homing, p00-moving-trail, p00-source-docked JPGs; physical-source-armor.mp4 and separate original-audio.webm. |
+| - Radial Burst | Player-relative physical center (origin max error .000124 m), near target at 3.532 m pushed 1.471 m; off-axis at .364 rad, 3.728 m pushed 1.494 m; remote at 6.768 m outside 4.546 m radius, zero burst hits/area destruction. | Actual pressure shape and braced pose distinct, but first rendered front reads as flat uniform translucent green tape; not approved cinematic quality. | p11-near-front, p11-offset-front, p11-distant-front and settled JPGs; body-centered-pressure.mp4 and separate original-audio.webm. |
+
+Original sound capture occurred successfully, but source inspection found per-frame no-recall branch canceled every one-shot gain envelope. Counters cannot establish audible duration. Correction is mandatory.
+
+## Narrow post-native stage, not live until ordered merge
+`archive/technical-polish-native-20261226`:
+- Resolve actual source material from the loaded DoomVisual subtree, not Combat (CPU real GLTFLoader: Object_171 node171 / mesh9 / primitive0, material_9 association materials9; baseColor and normalMap shared with source, clone only plate material, original user GLB/rig unchanged). CPU test uses parser association and image decode stub, not GPU texture render.
+- Split audio no-recall loop stop from explicit mute/reset/focus cancellation. One-shot tails now run their full scheduled envelopes, dock cue survives loop stop. CPU mocked AudioContext lifecycle verifies scheduling/gain/cancel/cleanup.
+- Two radial RGBA vertex-color meshes: truly feathered boundary, angular/noise phase broken thin ionized crest, dark rolling vapor. 128 segments and small bounded 8/12 cross sections, no added full-screen pass or physics change, radius capped. Existing pool small dust/filaments only; no generic cylinder.
+- Keep actual source armor size and socket/collision; tight light around plate, two tiny locator glints, narrow dark wake and emissive filament show real path without hiding source metal in large glow.
+- Staged TypeScript passed and **11/11 CPU tests**, including all previous geometry/physical tests. Dry-run merge script requires explicit authorized apply, checks isolated module hashes, exact shared anchors, records backups.
+- Retest route `tests/route-technical-polish-recheck.mjs` prepared: actual native texture, first-person close shot, actual detach/dock, radial rendered crest and negative, actual master signal 110–350 ms after release against quiet baseline and robot wake. No second browser before coordination.
+
+Current screenshot and original foley must be identified as **pre-correction**; real corrected visual/audio verification is pending.
+
+## Corrected native verification (after exact authorized merge)
+Fresh loopback Vite 5214 server, isolated optimizer cache, no HMR; only test-owned browser/server closed. Report [technical-polish-native-recheck-20261226/report.json](qa-town10-world/technical-polish-native-recheck-20261226/report.json). **9/9 actual browser checks pass; zero page errors.** Native 1280 × 720 Medium, actual RTX3050, CPU physics. Original character asset/rig unchanged.
+
+- The actual real loaded Object_171 / material_9 material now matches and shares its source map during the grounded/returning/attached state. The source-derived plate is visibly silver/metallic, localized green seam. First-person check by normal V and W controls; no artificial scale or close-up rig changes. The same left-bracer-01 fell during a real guard interception, traveled 6.349m total, docked once; final socket position error 0m, angle <3e-8 rad, motor loop active only during physical homing.
+- Corrected radial actual rendered wave has a soft broken, nonuniform rolling crest instead of solid green tape. Visual and authorized radius both 4.65m, no distant damage. Previous near/off-axis physical impacts remain separately verified, not repeated in this short correction route. Still a stylized prototype pressure visual, not film-quality volumetric simulation.
+- Recorded original WebAudio master analyser (not a microphone, no music): calm baseline median RMS 0; actual radial release tail 110–350ms median RMS .002457 (six samples), ending zero active voices and no recall loop. Source corrected one-shots and stop-loop lifecycle tested. Actual robot same sable-01 rises, seven real bone socket links.
+- One 719-frame / 24.89s genuine browser clip `source-material-pressure-recheck.mp4`, separate original-audio WebM, and a muxed copy `source-material-pressure-recheck-with-original-audio.mp4` (audio recorded just after compositor start; no synthetic replacement). Actual close first-person plate / return / broken radial screenshots available. Not a performance benchmark or 1080p inference. Peak sampled GPU 2438 MiB, minimum sampled free RAM 3398 MiB.
+
+11/11 integrated CPU tests and TypeScript passed; gameplay branch HTTP 200. No production dist/source-original overwrite.

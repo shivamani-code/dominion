@@ -1,0 +1,57 @@
+{
+  "mode": "auto",
+  "chrome": "159.0.8154.113",
+  "adapter": {
+    "name": "",
+    "vendor": "nvidia",
+    "arch": "ampere",
+    "fallback": false
+  },
+  "baseline": {
+    "stats": {
+      "pieces": 73,
+      "active": 0,
+      "destroyed": 0,
+      "backend": "three-avbd 0.3 / WebGPU"
+    },
+    "colliders": 73,
+    "miss": 0
+  },
+  "hit": 10,
+  "after": {
+    "stats": {
+      "pieces": 73,
+      "active": 2,
+      "destroyed": 10,
+      "backend": "three-avbd 0.3 / WebGPU"
+    },
+    "colliders": 63,
+    "changed": 1052,
+    "finite": true
+  },
+  "reset": {
+    "stats": {
+      "pieces": 73,
+      "active": 0,
+      "destroyed": 0,
+      "backend": "three-avbd 0.3 / WebGPU"
+    },
+    "identical": true,
+    "colliders": 73,
+    "repeat": 10
+  },
+  "total": {
+    "stats": {
+      "pieces": 73,
+      "active": 73,
+      "destroyed": 73,
+      "backend": "three-avbd 0.3 / WebGPU"
+    },
+    "colliders": 0,
+    "finite": true
+  },
+  "messages": [
+    "warning: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "warning: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127"
+  ]
+}

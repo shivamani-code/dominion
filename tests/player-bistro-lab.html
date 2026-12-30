@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body style="margin:0">
+<canvas id="c" style="display:block;width:100vw;height:100vh"></canvas>
+<pre id="status">Loading actual environment asset</pre>
+<script type="module">
+import {Scene,PerspectiveCamera,Vector3} from 'three';
+import {buildEnvironment} from '/src/environment.ts';
+import {createPlayer} from '/src/player.ts';
+try{
+ const scene=new Scene(),camera=new PerspectiveCamera(62,16/9,.07,290),canvas=document.querySelector('#c');
+ const environment=await buildEnvironment(scene);
+ if(!environment.collisionMesh)throw new Error("Authored-map collision surface is missing");
+ const p=await createPlayer(scene,camera,canvas,environment.spawn,()=>environment.colliders,{surface:environment.collisionMesh,bounds:environment.navigationBounds,heading:environment.spawnHeading});
+ const sample=()=>({position:p.position.toArray(),forward:p.forward.toArray(),flying:p.flying(),camera:camera.position.toArray(),aim:p.aimPoint(90).toArray(),loaded:p.loaded(),label:environment.label,assetError:p.assetError()});
+ window.lab={p,environment,camera,step:(frames)=>{for(let i=0;i<frames;i++)p.update(1/60);},snapshot:sample};
+ document.querySelector('#status').textContent='Loaded '+environment.label;
+}catch(error){window.labError=String(error);document.querySelector('#status').textContent=String(error)}
+</script></body></html>

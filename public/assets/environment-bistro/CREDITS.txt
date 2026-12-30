@@ -1,0 +1,8 @@
+AMAZON LUMBERYARD BISTRO
+Authored by Amazon Lumberyard, Open Research Content Archive (ORCA), July 2017.
+https://developer.nvidia.com/orca/amazon-lumberyard-bistro
+Source archive: https://developer.nvidia.com/bistro
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Original license terms: accompanying LICENSE.txt.
+Changes: official exterior FBX imported into Blender; texture DDS/TGA resized and recompressed for glTF, DirectX normal maps flipped to OpenGL, metal/rough packed channels restored, metallic-roughness materials connected, glass adjusted for the exterior-only scene, glTF Draco compressed and static mesh draw batches added. Entire authored layout plus geometry/texture identities preserved. Game uses original movable objects and one source awning for fictional sandbox effects. No new buildings substituted. No endorsement implied.

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {Box3,Vector3} from 'three';
+import {cameraActorClearance} from '../src/player.ts';
+const v=(x,y,z)=>new Vector3(x,y,z);
+const b=(x0,y0,z0,x1,y1,z1)=>new Box3(v(x0,y0,z0),v(x1,y1,z1));
+const eye=v(0,1.7,0),desired=v(.62,1.8,4.15),enemy=b(-.4,0,1.5,1,2.5,3);
+assert(cameraActorClearance(eye,desired,[enemy])<1.1);
+assert(cameraActorClearance(eye,v(-2,1.7,4),[enemy])>1);
+assert(cameraActorClearance(eye,desired,[])>4);
+const overlap=b(-.1,0,-.1,.9,2.5,1.1);
+assert(cameraActorClearance(eye,desired,[overlap])<.1);
+assert(cameraActorClearance(eye,v(-2,1.7,-1),[overlap])>2);
+console.log('PASS: actor behind player blocks original chase corridor; outward side bypass allowed; close overlapping actor never accepted as rear endpoint.');

@@ -1,0 +1,29 @@
+/* Minimal genuine loading and home: title, three actions, live city behind. */
+.dominion-entry{position:fixed;inset:0;z-index:80;pointer-events:auto;display:grid;overflow:auto;background:#07100d;color:#f4eddb;isolation:isolate;font-family:var(--dh-type,"Segoe UI",Arial,sans-serif)}
+.dominion-entry[data-status=ready]{background:transparent}
+.de-scrim{position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#05110cef 0,#071410d6 27%,#08161175 52%,transparent 78%),linear-gradient(0deg,#040c0c69,transparent 20%)}
+.dominion-entry[data-status=loading] .de-scrim,.dominion-entry[data-status=error] .de-scrim{background:#080e0c}
+.de-frame{min-height:100%;display:flex;align-items:center;padding:clamp(18px,5vw,80px);box-sizing:border-box}
+.de-body{width:min(420px,85vw)}
+.de-body h1{margin:0 0 28px;font:500 clamp(43px,6vw,88px)/1 var(--dh-head,"Palatino Linotype",Georgia,serif);letter-spacing:.055em;color:#f4efdd;text-shadow:0 2px 14px #0008}
+.de-actions{display:grid;justify-items:start;gap:12px}
+.doom-hud .de-actions button{display:block;width:220px;min-height:37px;padding:7px 14px;text-align:left;background:transparent;border:1px solid transparent;border-left:2px solid transparent;border-radius:2px;color:#d4dece;font:600 16px/1.2 var(--dh-type,Arial,sans-serif);text-shadow:0 1px 5px #000}
+.doom-hud .de-actions .de-start{margin-bottom:4px;color:#f2f6db;background:#13281dbd;border-color:#c1d4b36b;border-left-color:#d2e8ba}
+.de-start b{font:650 17px/1.2 var(--dh-type,Arial,sans-serif)}
+.doom-hud .de-actions button:hover,.dominion-entry button:focus-visible{color:#fff7dd;background:#183024a6;border-color:#d0e1ba75;border-left-color:#c9dfae;outline:none}
+.dominion-entry button:disabled{cursor:wait;opacity:.38}
+.dominion-entry[data-status=loading] .de-frame,.dominion-entry[data-status=error] .de-frame{justify-content:center;text-align:center}
+.dominion-entry[data-status=loading] .de-body,.dominion-entry[data-status=error] .de-body{width:min(300px,85vw)}
+.dominion-entry[data-status=loading] h1,.dominion-entry[data-status=error] h1{font-size:clamp(32px,6vw,51px);margin-bottom:25px}
+.de-stage{font:500 12px/1.4 var(--dh-type,Arial,sans-serif);color:#c0cdbf;margin:10px 0 12px;min-height:1.4em}
+.de-steps{height:3px;background:#26392f;overflow:hidden}
+.de-steps i{display:block;height:100%;background:#b4d6ae;transform:scaleX(0);transform-origin:left center;transition:transform .2s ease}
+.dominion-entry[data-status=error] .de-stage{color:#e9b29f}
+/* Actual blocking menu, no gameplay HUD underneath. */
+.ds-world[data-entry=yes][data-phase=loading]>.dh-curtain,.ds-world[data-entry=yes][data-phase=error]>.dh-curtain{display:none!important}
+.ds-world[data-entry=yes]:not([data-phase=play])>:not(dialog):not(.dominion-entry){display:none!important}
+.ds-world[data-entry=yes] .dominion-entry{pointer-events:auto}
+#app[data-entry-open=yes]>.battle-map,#app[data-entry-open=yes] .city-arrival{display:none!important}
+@media(max-width:680px){.de-frame{align-items:end;padding:28px 26px 45px}.de-body h1{font-size:clamp(35px,10vw,60px);margin-bottom:25px}.de-body{width:100%}.de-scrim{background:linear-gradient(0deg,#061511f4 0,#071811bb 36%,#07151144 70%,transparent 90%)}.dominion-entry[data-status=loading] .de-frame,.dominion-entry[data-status=error] .de-frame{align-items:center}.doom-hud .de-actions button{width:min(200px,70vw)}}
+@media(max-height:480px){.de-frame{align-items:center;padding:18px 28px}.de-body h1{font-size:40px;margin-bottom:14px}.de-actions{gap:5px}.doom-hud .de-actions button{min-height:31px;padding:5px 10px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.de-steps i{transition:none}}

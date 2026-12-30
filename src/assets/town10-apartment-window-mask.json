@@ -1,0 +1,9 @@
+{
+  "source": "public\\assets\\environment-town10\\town10-v6.gltf",
+  "material": "MI_Glass_Apartment04",
+  "uniquePanePrimitiveUVs": 14,
+  "litPaneUVIslands": 29,
+  "pixels": 512,
+  "method": "triangle-connected verified glazing UV island raster; reused UVs share occupancy",
+  "originalInputUnchanged": true
+}

@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body style="margin:0"><canvas id="c" style="display:block;width:100vw;height:100vh"></canvas>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {buildTown10Environment} from '/src/environment-town10.ts';
+import {createPlayer} from '/src/player.ts';
+try{
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,16/9,.07,290),canvas=document.querySelector('#c');
+ scene.background=new T.Color(0xa6bed6);scene.fog=new T.FogExp2(0xa6bed6,.0033);
+ const sun=new T.DirectionalLight(0xffe8c9,2.3);sun.position.set(-60,110,-40);scene.add(sun,new T.HemisphereLight(0xdcecff,0x5a5850,1.25));
+ const start=performance.now();
+ const params=new URLSearchParams(location.search), navOnly=params.get('navOnly')==='1';
+ const url=params.get('asset')||'/evaluation/carla-town10/town10-v5.gltf';
+ const loader=new GLTFLoader();
+ // For navigation-only QA under simultaneous native-engine memory pressure,
+ // skip texture decoding only. Actual authored mesh/instance transforms,
+ // camera collision and runtime character GLB are unchanged. Never render
+ // this test as a visual comparison or substitute for the textured scene.
+ if(navOnly)loader.register(()=>({name:'NAVIGATION_TEST_TEXTURE_SKIP',loadTexture:()=>Promise.resolve(new T.Texture())}));
+ const environment=await buildTown10Environment(scene,url,loader);
+ const mapMs=performance.now()-start;
+ const p=await createPlayer(scene,camera,canvas,environment.spawn,()=>environment.colliders,{surface:environment.collisionMesh,bounds:environment.navigationBounds,heading:environment.spawnHeading,getCameraColliders:()=>environment.cameraPropColliders});
+ const navAndCharacterMs=performance.now()-start-mapMs;
+ const renderer=navOnly?null:new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true});if(renderer){renderer.setSize(innerWidth,innerHeight,false);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.85;}
+ const snapshot=()=>({position:p.position.toArray(),forward:p.forward.toArray(),flying:p.flying(),camera:camera.position.toArray(),aim:p.aimPoint(90).toArray(),loaded:p.loaded(),label:environment.label,assetError:p.assetError()});
+ window.lab={p,environment,camera,renderer,step:(frames)=>{const t=performance.now();for(let i=0;i<frames;i++)p.update(1/60);return performance.now()-t;},snapshot,render:()=>{if(!renderer)return null;const t=performance.now();renderer.render(scene,camera);return {cpuSubmitMs:performance.now()-t,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}},perf:{mapMs,navAndCharacterMs},stats:environment.stats};
+}catch(error){window.labError=String(error);console.error(error)}
+</script></body></html>
+

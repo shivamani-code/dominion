@@ -1,0 +1,129 @@
+{
+  "sameGeometryAndPlacementAsV5": true,
+  "v5BinarySha256": "890d9f5f5f780f363490c4d75ee45823145ae67301d3d16a0b22af63b5d5a8ec",
+  "v5Images": 456,
+  "v6Images": 471,
+  "v6Materials": 439,
+  "targetedUpgradedNormalAndORM": [
+    "m_centralpark_n.png",
+    "m_museum_parts_n.png",
+    "t_asphalt05_n.png",
+    "t_asphalt08_n.png",
+    "t_asphalt08_ormh.png",
+    "t_block13ny_basegr_n.png",
+    "t_block13ny_f01_n.png",
+    "t_dirtycurb_v1_n.png",
+    "t_dirtygutter_v1_n.png",
+    "t_parking_n.png",
+    "t_sidewalk_01_n.png",
+    "t_sidewalk_01_ormh.png",
+    "t_sidewalk_14_n.png",
+    "t_sidewalk_16_n.png",
+    "t_sidewalk_18_n.png",
+    "t_trafficlight_n.png",
+    "t_trafficsigns_atlas_n.png"
+  ],
+  "restoredAndDerivedMaps": 18,
+  "upgradedAlbedo": [
+    {
+      "source": "t_block13ny_f01_d.png",
+      "originalV5": [
+        1024,
+        1024
+      ],
+      "V6": [
+        2048,
+        2048
+      ],
+      "bytes": 1419468
+    },
+    {
+      "source": "t_parking_d.png",
+      "originalV5": [
+        1024,
+        1024
+      ],
+      "V6": [
+        2048,
+        2048
+      ],
+      "bytes": 561952
+    },
+    {
+      "source": "m_centralpark_d.png",
+      "originalV5": [
+        1024,
+        1024
+      ],
+      "V6": [
+        2048,
+        2048
+      ],
+      "bytes": 907156
+    }
+  ],
+  "tinyComponentOptimizations": [
+    {
+      "source": "road_bicy_low_wheels_basecolor.png",
+      "before": [
+        1024,
+        1024
+      ],
+      "after": [
+        512,
+        512
+      ]
+    },
+    {
+      "source": "vh_car_minicoopers_coverwheelmat_basecolor.png",
+      "before": [
+        640,
+        480
+      ],
+      "after": [
+        512,
+        384
+      ]
+    },
+    {
+      "source": "vh_car_minicoopers_lightbackmat_basecolor.png",
+      "before": [
+        1024,
+        680
+      ],
+      "after": [
+        512,
+        340
+      ]
+    },
+    {
+      "source": "vh_car_seatleon_coverwheelmat_basecolor.png",
+      "before": [
+        926,
+        615
+      ],
+      "after": [
+        512,
+        340
+      ]
+    },
+    {
+      "source": "vh_car_seatleon_grillmat_basecolor.png",
+      "before": [
+        1024,
+        1024
+      ],
+      "after": [
+        512,
+        512
+      ]
+    }
+  ],
+  "estimatedV5MipmappedRgbaMiB": 1103.6,
+  "estimatedV6MipmappedRgbaMiB": 1259.8,
+  "v6ReferencedTextureBytes": 60500316,
+  "v6ReferencedTotalBytes": 174222689,
+  "sourceLicense": "CC BY 4.0",
+  "sourceMaterials": "CARLA original textures and PBR source values. Road splat/light/MDL approximated, lane paint wear baked from original source textures. Glass approximated as opaque reflective panes; original dynamic fake interiors not restored. Geometry and all original instances unchanged.",
+  "missingReferences": []
+}
