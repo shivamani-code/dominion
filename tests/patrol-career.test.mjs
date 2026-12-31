@@ -9,6 +9,7 @@ test('first boot preserves OS motion preference and open world preset',()=>{
  assert.equal(a.state.settings.motion,'reduced');
  for(const k of ['traffic','world','cityDamage','freecast','pedestrians','pressure','patrol'])assert.equal(q[k],'1');
  assert.equal(q.map,'town10');assert.equal(q.physics,'cpu');assert.ok(!q.mission);
+ assert.equal(q.harbour,'1','Default patrol must enable Harbour flight, camera and cloak');
 });
 test('only valid recorded places are counted once and settings reload',()=>{
  const disk=memory(),a=createCareer(disk);

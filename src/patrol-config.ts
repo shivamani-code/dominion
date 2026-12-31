@@ -2,7 +2,7 @@ import {browserCareer,type PatrolSettings} from './patrol-career.ts';
 export function patrolDefaults(s:PatrolSettings){
  return {patrol:'1',map:'town10',quality:s.quality,physics:'cpu',feel:'1',sandbox:'1',world:'1',traffic:'1',pedestrians:'1',
   cityDamage:'1',cityShells:'2',freecast:s.freecast?'1':'0',time:s.time,mute:s.muted?'1':'0',pressure:s.pressure?'1':'0',
-  render:'webgl',opt:'1',pack:'1',foliageCull:'1'};
+  render:'webgl',opt:'1',pack:'1',foliageCull:'1',harbour:'1'};
 }
 /** Translate the short entry address once for modules with legacy URL options. */
 function prepare(){
