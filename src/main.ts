@@ -128,7 +128,7 @@ const cityReaction=trafficEnabled||pedestriansEnabled?createCityReactionDirector
 ):undefined;
 let cityFinish:Awaited<ReturnType<typeof finishTownMaterials>>|null=null;
 const initialMotion:MotionMode=career?.state.settings.motion??(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');
-const harbourView=params.get('harbour')==='1';
+const harbourView=params.get('harbour')==='1'||(cinemaRequested&&!params.has('harbour'));
 const cameraFeel=feelEnabled?createCameraFeel(initialMotion,worldEnabled,harbourView):null;
 const daylight=townDaylight?createTownDaylight(scene,hemi,sun,rim,worldEnabled?'world':sandboxEnabled?'sandbox':'city',cityTime,cinemaRequested):null;
 const footContact=townDaylight?createFootContact(scene):null;

@@ -3,5 +3,6 @@ artifacts/** -text
 *.blend -text
 *.glb -text
 *.hdr -text
+*.gz -text
 town10-v5.bin filter=lfs diff=lfs merge=lfs -text
 bistro-exterior.glb filter=lfs diff=lfs merge=lfs -text

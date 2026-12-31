@@ -12,6 +12,12 @@ npm run dev -- --port 5220
 
 Open [Harbour Free Roam](http://127.0.0.1:5220/?patrol=1&harbour=1&time=day&motion=performance) and select Free Roam. The packaged preview below preserves the earlier Iron Covenant release.
 
+### Vercel deployment
+
+Use the Vite preset, project root, `npm run build` and output directory `dist`. The site root opens Harbour. The production build uses lossless copies in `scripts/deploy` so it also works when the host checks out Git LFS pointers. The build splits both Town10 manifests at geometry boundaries and verifies the environment hashes. Run `node --test tests/deployed-assets.test.mjs` after building to verify the output.
+
+When intentionally replacing a source environment, update the expected SHA-256 in `scripts/deploy/environments.mjs` and run `node scripts/deploy/environments.mjs --pack` with Git LFS files downloaded. Commit the updated archives alongside the source change.
+
 ## Current play / preview (selected release, 27 Dec 2026)
 
 **Always use [http://127.0.0.1:5210/?patrol=1](http://127.0.0.1:5210/?patrol=1) for the current playable game.** Do not use ports 5197 or 5198 for normal play: those are older development/production-preview paths and can show the Sentinel four-power prototype.
