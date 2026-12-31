@@ -61,7 +61,7 @@ export function createEnemyRosterAudio(prepared?:Map<string,Float32Array<ArrayBu
   if(!Number.isFinite(s.d)||s.d>range*3.0)return false;
   const key=kind+':'+archetype+':'+id,t=recent.get(key),gap=kind==='step'?.19:kind==='hit'?.14:kind==='fire'?.12:kind==='defeat'||kind==='arrival'?1.4:.55;
   if(t!==undefined&&now-t<gap||ones.size>=6||ones.size>=4&&(kind==='step'||kind==='arrival')||kind==='arrival'&&[...ones].some(v=>v.id.startsWith('arrival:'))){dropped++;return false}
-  const base=kind==='arrival'?.23+.16*mass:kind==='step'?.23+.31*mass:kind==='fire'?.62+.30*mass:kind==='hit'?.60+.24*mass:kind==='defeat'?.62+.38*mass:.86+.38*mass,
+  const base=kind==='arrival'?.23+.16*mass:kind==='step'?.08+.11*mass:kind==='fire'?.62+.30*mass:kind==='hit'?.60+.24*mass:kind==='defeat'?.62+.38*mass:.86+.38*mass,
     gain=base*s.factor*(.54+.46*enClamp(strength));if(gain<.019)return false;
   const i=seq++%4,clip=buffer(c,archetype+':'+kind+':'+i,()=>synthesizeEnemyCue(archetype,kind,i)),
     a=nodes(c,m,key,clip,false,s.pan,gain,enClamp(10800/(1+s.d*.044),720,10800),1+(i-1.5)*.031);
@@ -165,7 +165,7 @@ export function createSound() {
    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
    source.buffer=noise;filter.type='bandpass';filter.Q.value=.85;filter.frequency.setValueAtTime(from,now);
    filter.frequency.exponentialRampToValueAtTime(to,now+duration);
-   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.001,amp),now+.012);
+   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.001,amp),now+Math.min(.055,duration*.18));
    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
    source.connect(filter);filter.connect(gain);gain.connect(master);source.start(now);source.stop(now+duration+.01);
    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};
@@ -178,11 +178,11 @@ export function createSound() {
    if(kind==='footstep'||kind==='landing'||kind==='dash'||kind==='takeoff'||kind==='doubleJump'){
      if((kind==='footstep'||kind==='landing')&&contact&&!contact.grounded)return;
      if(now-lastContact<.075)return;lastContact=now;
-     if(kind==='dash'){air(now,270,1900,.19,.27);tone(now,99,47,.145,.15);return;}
+     if(kind==='dash'){air(now,340,2600,.34,.24);air(now+.055,1700,420,.35,.12);return;}
      if(kind==='takeoff'||kind==='doubleJump'){air(now,450,1100,.15,kind==='doubleJump'?.16:.08);return;}
      if(!contact){
        if(kind==='landing'){tone(now,79,37,.16,.23);burst(now,270,.17,.28);burst(now+.012,1250,.08,.10);}
-       else {tone(now,103,51,.085,.12);burst(now,430,.115,.17);burst(now+.013,1540,.07,.045);}
+       else {air(now,950,420,.145,.065);}
        return;
      }
      if(master)boots.play(ctx,master,contact,ear);
@@ -267,8 +267,8 @@ export function createSound() {
    else if(ctx?.state==='running'){
      flightClock+=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));
      if(flightClock>=.09){const s=flightAccent.step(flightClock,motion());flightClock=0;if(s){
-       const t=ctx.currentTime,k=s.strength;if(s.kind==='boost'){air(t,440,1930,.23,.44*k);burst(t,300,.16,.24*k);}
-       else{air(t,1600,340,.19,.37*k);burst(t+.015,190,.145,.22*k);}
+       const t=ctx.currentTime,k=s.strength;if(s.kind==='boost'){air(t,320,3250,.42,.36*k);air(t+.075,2200,670,.48,.19*k);}
+       else{air(t,1950,280,.38,.24*k);}
      }}
    }
    soundscape.update(ctx,master,dt,motion,listener,traffic,enabled&&active)};

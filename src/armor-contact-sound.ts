@@ -29,7 +29,7 @@ export function armorFootprint(surface:ContactSurface,kind:StepKind,variant:numb
  for(let i=0;i<out.length;i++){
    const t=i/r,n=rand()*2-1;lo+=(n-lo)*lowA;mid+=(n-mid)*midA;hi+=(n-hi)*hiA;
    const grit=hi-mid,air=n-hi;
-   const attack=1-Math.exp(-t/.0018);
+   const attack=1-Math.exp(-t/(land?.004:.009));
    const heel=attack*Math.exp(-t/thud),s=Math.max(0,t-heelDelay),sole=(1-Math.exp(-s/.004))*Math.exp(-s/drag);
    const g=Math.max(0,t-leather),joint=(1-Math.exp(-g/.0026))*Math.exp(-g/.027);
    phase+=omega*bodyHz*(1+.32*Math.exp(-t/.022));
@@ -37,7 +37,7 @@ export function armorFootprint(surface:ContactSurface,kind:StepKind,variant:numb
    let resonance=0;
    const excite=n*(heel*Math.exp(-t/.025)+sole*.12);
    for(const m of poles){const z=m.a*m.x-m.b*m.y+excite*m.g;m.y=m.x;m.x=z;resonance+=z}
-   const strike=(lo*3.8+Math.sin(phase)*.31)*body*heel;
+   const strike=(lo*(land?3.1:1.25)+Math.sin(phase)*(land?.14:.025))*body*heel;
    const soleSkin=mid*skin*1.65*heel+grit*skin*.73*heel+mid*sole*(grass?.97:.59);
    const texture=(grit*1.5+air*.47)*chip*grain*(heel+sole)*Math.exp(-Math.max(0,t-heelDelay)/(.07+gritTail));
    const sparsePlate=(grit*1.3+air*.52)*joint*((land?.17:.11)+.20*chip);
@@ -63,7 +63,7 @@ export function createArmorContactSound(){
      att=1/(1+(d/13.6)**2);
      side=clamp((dx*l.right.x+dy*l.right.y+dz*l.right.z)/Math.max(1.1,d),-.8,.8);
    }
-   const gain=(kind==='landing'?.81:.42)*(.55+.65*clamp(contact.strength))*att;
+   const gain=(kind==='landing'?.55:.17)*(.55+.65*clamp(contact.strength))*att;
    const key=kind+':'+surface+':'+variant;let buffer=cache.get(key);
    if(!buffer){const data=armorFootprint(surface,kind,variant);buffer=c.createBuffer(1,data.length,rateHz);buffer.copyToChannel(data,0);cache.set(key,buffer)}
    const s=c.createBufferSource(),g=c.createGain(),pan=c.createStereoPanner();

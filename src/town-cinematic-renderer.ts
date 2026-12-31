@@ -1,3 +1,4 @@
+import {flightView,flightResolve} from './harbour/flight-optics.ts';
 import {queueOpeningPrograms} from './harbour/opening-programs.ts';
 import * as T from 'three';
 import {harbourPolish,harbourCinema} from './harbour/polish.ts';
@@ -119,7 +120,9 @@ export function createTownCinematicRenderer(renderer:T.WebGLRenderer,harbour?:Ha
  const analysisUniforms=cinematic?{...au,nearPlane:fu.nearPlane,farPlane:fu.farPlane,ihTaps:taps}:au;
  const analyze=new T.ShaderMaterial({...options,uniforms:analysisUniforms,
   fragmentShader:cinematic?cinemaAnalysis:optics?coastalContact(analysisFrag):analysisFrag,toneMapped:false});
- const final=new T.ShaderMaterial({...options,uniforms:{...fu,...optics?.bindings},fragmentShader:optics?coastalComposition(composeFrag):composeFrag,toneMapped:true});
+ const slip={value:new T.Vector3()};
+ const composition=optics?coastalComposition(composeFrag):composeFrag;
+ const final=new T.ShaderMaterial({...options,uniforms:{...fu,...optics?.bindings,ihSlip:slip},fragmentShader:cinematic?flightResolve(composition):composition,toneMapped:true});
  // Only the prior look uses the two-pass Medium path. For comparison
  // it retains the same targets, taps and tone mapping it previously used.
  const balanced=optics&&!cinematic&&(harbourPolish||!harbour?.full)?{
@@ -162,6 +165,7 @@ export function createTownCinematicRenderer(renderer:T.WebGLRenderer,harbour?:Ha
   au.sampleRadius.value=preset.radius;au.threshold.value=preset.threshold;fu.contact.value=preset.contact;fu.halation.value=preset.halation;fu.grade.value=preset.grade;}
  function render(scene:T.Scene,camera:T.Camera){
    if(!supported||failed||!preset.enabled||renderer.getRenderTarget()||!(camera as T.PerspectiveCamera).isPerspectiveCamera){direct++;renderer.render(scene,camera);return;}
+   if(cinematic)slip.value.copy(flightView(scene).slip);
    const cam=camera as T.PerspectiveCamera;renderer.getDrawingBufferSize(resolution);
    const w=Math.max(1,resolution.x),h=Math.max(1,resolution.y),aw=Math.max(1,Math.round(w*preset.scale)),ah=Math.max(1,Math.round(h*preset.scale));
    if(w!==width||h!==height){width=w;height=h;sceneTarget.setSize(w,h);au.pixel.value.set(1/w,1/h);}

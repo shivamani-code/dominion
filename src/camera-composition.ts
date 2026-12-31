@@ -51,7 +51,14 @@ export function createCameraShafts(root:Object3D){
    const box=streetlightShaft(m,wm);if(box)shafts.push({mesh:m,instance:im.isInstancedMesh?i:-1,box});
   }
  });
- const prepare=(eye:Vector3,range=11)=>{near.length=0;for(const s of shafts){
+ // Static source bounds. Recheck live visibility and destruction every tick.
+ const localSet:typeof shafts=[],origin=new Vector3();
+ let extent=-1;
+ const prepare=(eye:Vector3,range=11)=>{
+   if(range>extent||origin.distanceToSquared(eye)>64){
+     origin.copy(eye);extent=range;localSet.length=0;
+     for(const item of shafts)if(item.box.distanceToPoint(eye)<=range+8)localSet.push(item);
+   }near.length=0;for(const s of localSet){
    if(s.box.distanceToPoint(eye)>range||!sourceVisible(s.mesh))continue;
    if(s.instance>=0){(s.mesh as InstancedMesh).getMatrixAt(s.instance,local);const m=local.elements;if(m[0]*m[0]+m[1]*m[1]+m[2]*m[2]<.000025)continue;}
    near.push(s.box);

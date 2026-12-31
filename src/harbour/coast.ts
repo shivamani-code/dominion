@@ -13,9 +13,11 @@ import {tideMesh,tideVertex,chopNormal,shoreBreak} from './tides.ts';
 // The playable island ends at the railing. Distant ferries, ridges and
 // buildings are scenery and never registered as damage or aim targets.
 const iron=0x36414a,concrete=0x939b9f;
+import {flightView,washShader} from './flight-optics.ts';
 function water(scene:T.Scene,root:T.Group){
+ const wake=flightView(scene);
  const uniforms={
-  uT:{value:0},uWaves:{value:0},uDeep:{value:new T.Color()},uSky:{value:new T.Color()},uLight:{value:new T.Color()},
+  uWash:{value:0},uPath:{value:wake.track},uT:{value:0},uWaves:{value:0},uDeep:{value:new T.Color()},uSky:{value:new T.Color()},uLight:{value:new T.Color()},
   uDark:{value:0},uFog:{value:.002},uSun:{value:new T.Vector3()}
  };
  const material=new T.ShaderMaterial({uniforms,
@@ -23,7 +25,7 @@ function water(scene:T.Scene,root:T.Group){
  void main(){wp=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
  fragmentShader:`varying vec3 wp;
  ${harbourPolish?'varying vec3 ihSwell;':''}
- uniform float uT,uDark,uFog;
+ uniform float uT,uDark,uFog,uWash; uniform vec4 uPath;
  uniform vec3 uDeep,uSky,uLight,uSun;
  float h(vec2 p){
   vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);
@@ -53,6 +55,7 @@ function water(scene:T.Scene,root:T.Group){
   water+=mix(vec3(.13,.53,.63),vec3(.97,.43,.14),h(vec2(floor(bearing),7.)))*glow*pow(1.-max(eye.y,0.),2.);
   ${harbourPolish?shoreBreak:`float foam=1.-smoothstep(0.,1.35,max(abs(p.x+11.)-166.,abs(p.y+5.)-175.)+b*.8);
   water+=vec3(.16,.24,.23)*foam*(.5+a);`}
+  ${washShader}
   float fog=1.-exp(-d*d*uFog*uFog*.84);
   gl_FragColor=vec4(mix(water,uSky,fog),1.);
   #include <tonemapping_fragment>
@@ -83,6 +86,7 @@ function water(scene:T.Scene,root:T.Group){
   fallback.color.setHex(deep)
  }
  function update(dt:number,quality:Quality){
+  uniforms.uWash.value=wake.foam;
   if(harbourPolish){
    const waves=quality==='high'&&sea.material===material;
    uniforms.uT.value+=dt;

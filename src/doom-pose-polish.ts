@@ -223,6 +223,18 @@ export function settleHarbourPose(f:WorldMotionPose,rotate:BodyRotation){
     const pitch=bounded(p.flightPitch,0,1.18),bank=bounded(p.flightBank,-.56,.56);
     const dive=Math.max(0,-m.drift);
     const hover=bounded(p.flightHover,0,1);
+    // Residuals only. The mixer owns the primary torso and bank poses.
+    const coast=bounded(p.flightCruisePose??0,0,1),brake=bounded(p.flightBrakePose??0,0,1);
+    const sweep=free*(hover*.093+brake*.095+.024*coast);
+    rotate('LeftArm',0,0,1,sweep);
+    rotate('RightArm',0,0,1,-sweep*.94);
+    rotate('LeftForeArm',1,0,0,-free*(.108*hover+.067*coast+.16*brake));
+    rotate('RightForeArm',1,0,0,-free*(.085*hover+.061*coast+.13*brake));
+    const stagger=free*(.14*hover+.06*coast+.15*brake+.078*m.lift);
+    rotate('LeftUpLeg',1,0,0,-stagger);
+    rotate('LeftLeg',1,0,0,1.28*stagger);
+    rotate('RightUpLeg',1,0,0,.38*stagger);
+    rotate('RightLeg',1,0,0,.18*stagger);
     // Follow the line of travel through bank and recovery. The mask stays
     // above the horizon in level flight, then follows a commanded dive.
     rotate('Neck',1,0,0,free*(-.112*pitch-.062*m.lift+.079*dive-.12*m.catch));

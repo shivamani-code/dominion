@@ -4,6 +4,7 @@ import {cinemaExposure} from './harbour/cinema-light.ts';
 import {applyHarbourSky} from './harbour/practicals.ts';
 import {createTownCinematicRenderer} from './town-cinematic-renderer.ts';
 import {arrivalPose} from './arrival-camera.ts';
+import {flightView} from './harbour/flight-optics.ts';
 import {skylineArrival} from './harbour/sky-arrival.ts';
 import {installHarbourLighting} from './harbour/local-lights.ts';
 import {createBattleLedger,type BattleGround} from './battle-ledger.ts';
@@ -362,6 +363,8 @@ function tick(now:number){
  }
  const lensMode=cameraFeel?.motionMode()??initialMotion;
  const aerial=orbit?.pose(camera,elapsed,lensMode);
+ if(harbourView)flightView(scene).update(player.position,camera,simulated,
+  !paused&&!orbit&&player.flying()&&lensMode==='full'&&params.get('effects')!=='0'&&!chargePointer&&!quickCast);
  daylight?.follow(orbit?.feet??player.position,player.forward,frame,paused,fastScene);
  if('harbour' in environment)environment.harbour?.update(player.position,frame,paused?0:elapsed,quality,traffic?.cars(),pedestrians?.people());
  cityNight?.update(player.position,frame,camera.quaternion);

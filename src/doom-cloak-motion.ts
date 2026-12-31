@@ -3,7 +3,7 @@ import {MathUtils,Object3D,Quaternion,Vector3} from 'three';
 /** Four-strand cloak with optional coupled angular springs.
  * Never changes source positions, skin weights,
  * scales, inverse binds, shoulder attachment or terminal/end bones. */
-export interface CloakMotionFrame {airLoad?:number;crossFlow?:number;impact?:number;strideSway?:number;hemPulse?:number;velocity:Vector3;flying:boolean;grounded:boolean;casting:boolean;bank:number;turnRate:number;dt:number;topSpeed?:number}
+export interface CloakMotionFrame {flightBrake?:number;flightTrail?:number;airLoad?:number;crossFlow?:number;impact?:number;strideSway?:number;hemPulse?:number;velocity:Vector3;flying:boolean;grounded:boolean;casting:boolean;bank:number;turnRate:number;dt:number;topSpeed?:number}
 type Strand={chain:Object3D[];links:Object3D[];base:Quaternion[];bend:number;rate:number};
 const CLOAK=/^Cloak(?:[._]|\d{3}_|$)/i, clamp=MathUtils.clamp;
 const bendWeights=[.19,.32,.31,.18] as const;
@@ -115,7 +115,9 @@ export function createDoomCloakMotion(art:Object3D,rig:Object3D,cloth=false){
         const j=k*4+i,edge=k-1.5;
         const ripple=Math.sin(phase-i*1.14+edge*.56)+.35*Math.sin(2*phase-i*.85-edge*.6);
         const flutter=(.013+.009*air+.012*shock+.025*run+.024*Number(f.flying)+.014*gust)*(.33+.24*i);
-        targets[j]=(pressure+.65*(f.hemPulse??0))*bendWeights[i]+flutter*ripple;
+        // Keep the collar attached while the hem trails a rising chest.
+        const lag=f.flying&&!f.casting?(.18*(f.flightBrake??0)-.11*(f.flightTrail??0))*i/3:0;
+        targets[j]=(pressure+lag+.65*(f.hemPulse??0))*bendWeights[i]+flutter*ripple;
         targets[j+16]=(sweep+.07*Math.sin(1.48*t-i*.55))*bendWeights[i]
           +.016*edge*(.45+run)+.024*Math.sin(phase-i*.97+edge*.4)*(.35+run)
           +clamp(f.strideSway??0,-.03,.03)*i/3;

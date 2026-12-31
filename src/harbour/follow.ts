@@ -15,19 +15,19 @@ export function followArm(){
  function step(lens:Vector3,goal:Vector3,dt:number,inward:boolean,boost:boolean){
   if(dt<=0)return;
   recovery=Math.max(0,recovery-dt);
-  const w=inward?30:recovery>0?10:boost?14:17;
+  const w=inward?21:boost?12:14-5*MathUtils.smoothstep(recovery,0,.32);
   const decay=Math.exp(-w*dt);
   start.copy(lens);error.subVectors(lens,goal);
   rate.copy(velocity).addScaledVector(error,w);
   lens.copy(goal).addScaledVector(error,decay).addScaledVector(rate,dt*decay);
   velocity.addScaledVector(rate,-w*dt).multiplyScalar(decay);
   // Shoulder flips are bounded even when the alternate pose is far away.
-  const cap=(inward?Math.min(21,12+3.6*error.length()):8)*dt;
+  const cap=(inward?Math.min(16,9+2.8*error.length()):6)*dt;
   if(lens.distanceToSquared(start)>cap*cap){
    lens.sub(start).setLength(cap).add(start);velocity.clampLength(0,cap/dt)
   }
  }
- function clipped(){velocity.setScalar(0);recovery=.22}
+ function clipped(){velocity.setScalar(0);recovery=.32}
  // When a moving edge cuts the middle of the arm, a very short shift
  // normal to the edge often preserves the full shot. Check every candidate
  // against the same collision sources as the eye, never blend through them.
@@ -41,7 +41,7 @@ export function followArm(){
    const side=travel.dot(right)>0?-1:1;
    const up=travel.y>.065?-1:1;
    for(const axis of axes){
-    const radius=axis<3 ? .19 : .49;
+    const radius=axis<3 ? .095 : .22;
     if(radius>=cut)break;
     if(axis%3===0)offset.set(0,radius*up,0);
     else offset.copy(right).multiplyScalar((axis%3===1?1:-1)*radius*side);

@@ -49,7 +49,10 @@ export const harbourAlloy=`
   float shown=smoothstep(.033,.169,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
   float exposed=satin*(.67+.33*shown);
   metalnessFactor=mix(metalnessFactor,.79,.76*exposed);
-  roughnessFactor=mix(roughnessFactor,.298+wear*distanceFade,.82*exposed);
+  // Broad variations in the brushed finish survive at middle distance,
+  // while fine directional scratches fade before they start to shimmer.
+  float sheetFinish=.069*wide*(1.-smoothstep(56.,134.,ihDistance));
+  roughnessFactor=mix(roughnessFactor,clamp(.318+sheetFinish+wear*distanceFade,.18,.51),.82*exposed);
   float slope=(grain.b-.5)*.119*exposed*distanceFade;
   vec3 brush=abs(ihN.y)>.72?vec3(0.,0.,1.):vec3(0.,1.,0.);
   normal=normalize(normal+mat3(viewMatrix)*brush*slope);
@@ -86,7 +89,8 @@ export const harbourGlazing=`
   float bay=ihSeed(floor(ihWallCenter.xz*.93+ihWallCenter.y*.27+vec2(.27,.72)));
   // Slight bow in each sheet, kept out of the silhouettes and the frames.
   vec2 filmUV=ihPx/256.;
-  vec2 bow=sin(filmUV*6.2831853)*vec2(.0047,.0069);
+  float nearGlass=1.-smoothstep(19.,86.,ihDistance);
+  vec2 bow=sin(filmUV*6.2831853)*vec2(.0047,.0069)*(.42+nearGlass*(.31+.55*bay));
   vec3 bowN=abs(ihN.x)>.69?vec3(0.,bow.y,bow.x):vec3(bow,0.);
   normal=normalize(mix(normal,mat3(viewMatrix)*(ihN+bowN),.89*ihPane));
   float reveal=mix(.63,1.,smoothstep(.04,.29,filmUV.y));
@@ -100,7 +104,10 @@ export const harbourGlazing=`
   diffuseColor.rgb*=mix(vec3(1.),absorption*reveal*(.79+.31*bay),ihPane);
   float roomEnergy=(ihLowShops||ihCase)?.797:.48;
   totalEmissiveRadiance*=mix(1.,mix(.952,roomEnergy,dayGlass)*reveal,ihPane);
-  roughnessFactor=mix(roughnessFactor,.081+.047*bay+.039*turn,ihPane);
+  // A softer reflection close to the lower seal. Reuse the pane's UV
+  // and existing variation so this follows the glass during destruction.
+  float residue=nearGlass*(1.-smoothstep(.035,.23,filmUV.y))*(.035+.086*bay);
+  roughnessFactor=mix(roughnessFactor,.094+.061*bay+.032*turn+residue,ihPane);
   metalnessFactor=mix(metalnessFactor,.077,ihPane);
  }
 `;

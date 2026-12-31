@@ -47,20 +47,20 @@ export function lowerDaySky(sky:T.DataTexture,originalElevation:number){
 // One shadow-casting key. The cool return is directional and deliberately
 // weak, with a separate, material-dependent edge response on the player.
 const lighting={
- day:    {yaw:0,    key:0xffd7aa,power:6.28,sky:0xa9d2ff,ground:0x97776b,fill:.315,
-          edge:0x9bd3ff,rim:.147,ibl:.612,background:.912,shade:1,blur:2.14,exposure:1.087},
+ day:    {yaw:0,    key:0xffdfb9,power:6.61,sky:0xc3ddff,ground:0xb29a83,fill:.437,
+          edge:0xc0e0ff,rim:.188,ibl:.653,background:.945,shade:1,blur:1.93,exposure:1.062},
  morning:{yaw:-2.82,key:0xffe2c3,power:3.87,sky:0xb8dcff,ground:0x857676,fill:.378,
           edge:0xc8e5ff,rim:.161,ibl:.694,background:.863,shade:.958,blur:2.48,exposure:1.016},
- evening:{yaw:-.86, key:0xffaa69,power:2.68,sky:0x96bfee,ground:0xab7568,fill:.266,
-          edge:0x92caff,rim:.134,ibl:.164,background:.145,shade:.93,blur:2.57,exposure:1.104},
+ evening:{yaw:-.86, key:0xffb476,power:2.8,sky:0xaacafa,ground:0xaf8170,fill:.315,
+          edge:0x9cd1ff,rim:.158,ibl:.193,background:.162,shade:.93,blur:2.45,exposure:1.104},
  night:  {yaw:0,    key:0x9bc6ff,power:.432,sky:0x8abaff,ground:0x985474,fill:.262,
           edge:0x80dfff,rim:.161,ibl:.312,background:null,shade:.81,blur:2.36,exposure:1.156}
 } as const;
 export const cinemaExposure=(time:TimeOfDay)=>lighting[time].exposure;
 export const seaAir={
- day:{color:0xb9d1e2,density:.00342},
- morning:{color:0xd4dfe1,density:.00404},
- evening:{color:0xb2807a,density:.00382},
+ day:{color:0xcbd4da,density:.00279},
+ morning:{color:0xd4dfe1,density:.00378},
+ evening:{color:0xbf9680,density:.00333},
  night:{color:0x254161,density:.00362}
 } as const;
 export function crosslight(scene:T.Scene,sun:T.DirectionalLight,hemi:T.HemisphereLight,

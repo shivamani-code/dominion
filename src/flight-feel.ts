@@ -13,6 +13,7 @@ type FlightTuning={readonly [K in keyof typeof FLIGHT_FEEL]:number};
  * precise hover/aim movement from sustained city transit. No physics walk
  * through buildings: every control is still passed to the swept capsule. */
 export const CITY_FLIGHT={...FLIGHT_FEEL,lift:8,boostedLift:12.2,normalSpeed:16,boostSpeed:29,maxPitch:1.015,maxBank:.52} as const;
+export const HARBOUR_FLIGHT={...CITY_FLIGHT,boostSpeed:48,boostedLift:18} as const;
 export const CITY_FLIGHT_MOTION={aimSpeed:6.4,sideSpeed:10.8,boostSideSpeed:16.5,reverseSpeed:8.5,
   launchLift:5.75,brake:58,clearancePad:.72,approachSpeed:3.4,dashSpeed:39} as const;
 const clamp=MathUtils.clamp;
@@ -33,23 +34,23 @@ export function cruiseCommand(forward:number,pitch:number,manual:number,casting:
   const vertical=boost?tuning.boostedLift:tuning.lift;
   return {forward:f*Math.cos(angle),lift:clamp(f*Math.sin(angle)*horizontal/vertical,-1,1)};
 }
-export function cityFlightPlan(x:number,z:number,pitch:number,manual:number,casting:boolean,boost:boolean){
-  const cruise=cruiseCommand(z,pitch,manual,casting,boost,CITY_FLIGHT);
-  const fwd=casting?CITY_FLIGHT_MOTION.aimSpeed:boost?CITY_FLIGHT.boostSpeed:CITY_FLIGHT.normalSpeed;
+export function cityFlightPlan(x:number,z:number,pitch:number,manual:number,casting:boolean,boost:boolean,tuning:FlightTuning=CITY_FLIGHT){
+  const cruise=cruiseCommand(z,pitch,manual,casting,boost,tuning);
+  const fwd=casting?CITY_FLIGHT_MOTION.aimSpeed:boost?tuning.boostSpeed:tuning.normalSpeed;
   const strafe=casting?CITY_FLIGHT_MOTION.aimSpeed:boost?CITY_FLIGHT_MOTION.boostSideSpeed:CITY_FLIGHT_MOTION.sideSpeed;
   return {forward:cruise.forward*(z<0&&!casting?CITY_FLIGHT_MOTION.reverseSpeed:fwd),side:x*strafe,
     lift:cruise.lift*(casting?.55:1), cruise:!casting&&z>.05};
 }
 /** Predictive only: slows high-speed approach to a genuine collider, but
  * never blocks low-speed movement or substitutes distance for the sweep. */
-export function cityFlightSafeSpeed(requested:number,distance:number|undefined){
+export function cityFlightSafeSpeed(requested:number,distance:number|undefined,brake:number=CITY_FLIGHT_MOTION.brake){
   if(distance===undefined||!Number.isFinite(distance)||requested<=CITY_FLIGHT_MOTION.approachSpeed)return requested;
-  return Math.min(requested,Math.max(CITY_FLIGHT_MOTION.approachSpeed,Math.sqrt(2*CITY_FLIGHT_MOTION.brake*Math.max(0,distance-CITY_FLIGHT_MOTION.clearancePad))));
+  return Math.min(requested,Math.max(CITY_FLIGHT_MOTION.approachSpeed,Math.sqrt(2*brake*Math.max(0,distance-CITY_FLIGHT_MOTION.clearancePad))));
 }
 export interface FlightPoseSample {active:boolean;supported:boolean;speed:number;vertical:number;turn:number;
   strafe:number;casting:boolean;clearance:number;dt:number;viewPitch?:number;lateralAcceleration?:number}
 export function createFlightFeel(tuning:FlightTuning=FLIGHT_FEEL){
-  const city=tuning===CITY_FLIGHT;
+  const express=tuning===HARBOUR_FLIGHT,city=express||tuning===CITY_FLIGHT;
   const delta=new Vector3(),pivot=new Vector3(0,.93,0),offset=new Vector3();
   let launchTime=0,burstRecovery=0,flightPitch=0,bank=0,boom=0,hoverClock=0,hoverAmount=0,ascent=0,sideLoad=0,forwardLoad=0,lastSpeed=0;
   let thrust=0,launchPose=0,brakePose=0,boostPose=0,climbPose=0,cruisePose=0;
@@ -66,7 +67,7 @@ export function createFlightFeel(tuning:FlightTuning=FLIGHT_FEEL){
     let rate=burstRecovery>0&&deceleration?92:deceleration?34:reversal?37:24;
     if(city){
       const alignment=speed>.25&&target>.25?velocity.dot(goal)/(speed*target):1;
-      const wanted=burstRecovery>0&&deceleration?105:deceleration?CITY_FLIGHT_MOTION.brake:alignment<.30?54:target>tuning.normalSpeed+.1?35:29;
+      const wanted=burstRecovery>0&&deceleration?105:deceleration?(express?94:CITY_FLIGHT_MOTION.brake):alignment<.30?(express?90:54):target>tuning.normalSpeed+.1?(express?82:35):29;
       // The start is a perceptible build of force, not a position tween.
       // Braking and direction reversals deliberately establish force faster.
       thrust=MathUtils.lerp(thrust,wanted,decay(deceleration||alignment<.30?21:9.5,dt));rate=thrust;
@@ -129,11 +130,11 @@ export function createFlightFeel(tuning:FlightTuning=FLIGHT_FEEL){
       cruisePose=MathUtils.lerp(cruisePose,presentation*travel*freedom,decay(7.5,f.dt));
     }
   };
-  const pose=(art:Object3D)=>{
+  const pose=(art:Object3D,bodyPitch=flightPitch)=>{
     // Do NOT add pitch/roll to the previous pose. Preserve independent
     // casting yaw (cast-stance.ts), and rotate about the armored body's
     // midsection instead of swinging head/feet around the ground origin.
-    art.rotation.x=flightPitch;art.rotation.z=bank;
+    art.rotation.x=bodyPitch;art.rotation.z=bank;
     offset.copy(pivot).applyQuaternion(art.quaternion).multiplyScalar(-1).add(pivot);
     art.position.copy(offset);
     art.position.y+=hoverAmount*(.032*Math.sin(hoverClock*2.65)+(city?.009*Math.sin(hoverClock*4.45+.83):0));

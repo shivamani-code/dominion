@@ -181,18 +181,18 @@ export function createCameraFeel(initial:MotionMode='full',world=false,harbour=f
     // Authored world walk ≈1.85 m/s, run ≈3.4–3.75 m/s. Leave a
     // 0.35 m/s walk dead band; the full sprint accent stays just 1.65°.
     const worldSprint=fade(clamp((groundSpeed-2.20)/1.55,0,1));
-    const flightSpeed=fade(clamp(speed/13.6,0,1));
+    const flightSpeed=fade(clamp(speed/(harbour?28:13.6),0,1));
     const travel=clamp(speed/5,0,1);
     if(world&&initialized){offset.copy(previous);offset.y+=1.70;closeView=base.position.distanceToSquared(offset)<1.44;}
     const closeScale=world&&closeView?.72:1;
     const worldGroundLens=worldSprint*1.65*(1-dashAccent);
-    const travelLens=flying?1.4+flightSpeed*3.3:world?worldGroundLens:sprint*2.6;
+    const travelLens=flying?(harbour?-.65+flightSpeed*5.35:1.4+flightSpeed*3.3):world?worldGroundLens:sprint*2.6;
     const wantedFov=paused?0:(travelLens+(world?dashAccent*4.25:0))*closeScale-(clamp(finite(chargeProgress),0,1)*(world?.85:1.9));
     const stanceRoll=grounded&&!flying?Math.sin(phase)*travel*.19:0;
     // Preserve a tiny measured lateral weight cue without rocking the whole
     // horizon on every step. It also fades during a dash or near-camera view.
     const worldRoll=-clamp(strafe*(flying?.055:.041),flying?-.40:-.21,flying?.40:.21)*(1-dashAccent)*(closeView?.45:1);
-    const wantedRoll=paused?0:world?worldRoll:stanceRoll-clamp(strafe*.082,-.72,.72);
+    const wantedRoll=paused||harbour&&flying?0:world?worldRoll:stanceRoll-clamp(strafe*.082,-.72,.72);
     motionFov=mix(motionFov,wantedFov,amount(dt,world?(actualDash?12:8.6):7.8));
     motionRoll=mix(motionRoll,wantedRoll,amount(dt,world?12:11));
 
@@ -232,7 +232,11 @@ export function createCameraFeel(initial:MotionMode='full',world=false,harbour=f
     if(harbour){
       if(scale===0)optics.clear();
       else if(!paused)optics.step(lastFov-base.fov,lastRoll*.7,dt);
-      lastFov=base.fov+optics.fov;lastRoll=optics.roll
+      lastFov=base.fov+optics.fov;lastRoll=optics.roll;
+      if(mode!=='full'){
+       lastRoll=0;
+       if(flying){lastFov=base.fov;optics.clear()}
+      }
     }
     renderCamera.copy(base,false);
     renderCamera.fov=lastFov;

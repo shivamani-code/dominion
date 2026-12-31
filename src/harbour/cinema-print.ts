@@ -136,16 +136,27 @@ vec3 ihAerial(vec3 c,float z){
  float h0=ihCamera[3].y,h1=h0+delta.y;
  float mass=(ihDensity(h0)+4.*ihDensity(.5*(h0+h1))+ihDensity(h1))/6.;
  float path=max(0.,range-10.)*mass*ihAirDensity;
- float opacity=1.-exp(-path*(.309+.862*path));
+ // A clearer gap between the camera and the first buildings. Retain the
+ // dense far layer so that the skyline still recedes into the horizon.
+ float daylight=1.-smoothstep(.08,1.,ihClimate.x);
+ float opacity=1.-exp(-path*(.309-.164*daylight+(.862+.105*daylight)*path));
  opacity*=smoothstep(9.,36.,range);
  float toward=pow(max(0.,dot(ray,ihKeyWorld)),4.);
  float day=1.-ihClimate.x;
+ // Skylight dominates above roof level. Low, long sightlines pick up
+ // warmer sunlit moisture, particularly when looking along the key.
+ float horizon=1.-smoothstep(.025,.33,abs(ray.y));
+ float distant=smoothstep(165.,640.,range);
  vec3 sea=ihAirColor*mix(vec3(.838,.981,1.072),vec3(1.286,1.047,.806),toward*day);
- sea*=mix(vec3(1.),vec3(.729,.872,1.095),smoothstep(29.,192.,h1));
+ vec3 upper=mix(vec3(.729,.872,1.095),vec3(.815,.923,1.04),daylight);
+ sea*=mix(vec3(1.),upper,smoothstep(29.,192.,h1));
+ sea=mix(sea,ihAirColor*vec3(1.12,1.01,.93),day*horizon*distant*(.28+.46*toward));
  // Hold just enough contrast on a distant hot emitter for combat clarity.
  float high=max(c.r,max(c.g,c.b)),low=min(c.r,min(c.g,c.b));
  float energized=smoothstep(.51,1.61,high-low);
- return mix(c,sea,min(.968,opacity)*(1.-.57*energized));
+ // Retain some silhouette contrast between successive ridgelines.
+ float limit=.968-.118*daylight*smoothstep(70.,215.,h1);
+ return mix(c,sea,min(limit,opacity)*(1.-.57*energized));
 }
 vec3 ihPrint(vec3 scene){
  vec3 rgb=max(scene,vec3(0.));
@@ -162,10 +173,10 @@ vec3 ihPrint(vec3 scene){
  float toe=1.-smoothstep(.037,.318,l);
  float key=smoothstep(.297,1.27,l);
  float mids=smoothstep(.019,.182,l)*(1.-smoothstep(.37,1.45,l));
- vec3 shadows=mix(vec3(.809,.993,1.127),vec3(.899,1.005,1.084),night);
+ vec3 shadows=mix(vec3(.912,.995,1.068),vec3(.899,1.005,1.084),night);
  vec3 highlights=mix(vec3(1.086,1.008,.907),vec3(1.026,1.,.993),night);
  vec3 balance=mix(vec3(1.),shadows,toe)*mix(vec3(1.),highlights,key);
- float saturation=.964+.137*mids-.072*key;
+ float saturation=.964+mix(.064,.137,night)*mids-.072*key;
  vec3 graded=mix(vec3(l),rgb,saturation)*balance;
  rgb=max(vec3(0.),mix(graded,rgb,.92*protect));
  // Preserve separation in the darkest folds. The positive power toe and

@@ -9,11 +9,12 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type {PlayerNavigationOptions} from './player-navigation';
 import type {MutableSurface} from './mutable-surface';
-import {createFlightFeel,cruiseCommand,cityFlightPlan,cityFlightSafeSpeed,CITY_FLIGHT,CITY_FLIGHT_MOTION,FLIGHT_FEEL} from './flight-feel.ts';
+import {createFlightFeel,cruiseCommand,cityFlightPlan,cityFlightSafeSpeed,HARBOUR_FLIGHT,CITY_FLIGHT,CITY_FLIGHT_MOTION,FLIGHT_FEEL} from './flight-feel.ts';
 import {createFlightCameraCanopies} from './flight-camera-canopy.ts';
 import {createCameraWoodProbe} from './camera-wood-probe.ts';
 import {createDoomCloakMotion} from './doom-cloak-motion.ts';
 import {applyFlightArticulation,heldElbowSwivels,articulateDoom,createDoomMotion,settleHarbourPose} from './doom-pose-polish.ts';
+import {flightLine} from './harbour/flight-line.ts';
 import type {DoomSecondaryPose} from './doom-pose-polish.ts';
 import {createCameraShafts,nearShaftClutter,alternateShoulders,ordinaryShoulder,contextPathScore,shoulderContinuityPenalty} from './camera-composition.ts';
 import type {ContextCameraCandidate} from './camera-composition.ts';
@@ -755,7 +756,8 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
   const mobilityConfig=world?WORLD_MOBILITY:SANDBOX_MOBILITY;
   const cityMobility=world&&playerParams.get('mobility')!=='legacy';
   const patrolMotion=cityMobility&&playerParams.get('patrol')==='1';
-  const flightFeel=createFlightFeel(cityMobility?CITY_FLIGHT:FLIGHT_FEEL);
+  const transit=playerParams.get("harbour")==="1"?HARBOUR_FLIGHT:CITY_FLIGHT;
+  const flightFeel=createFlightFeel(cityMobility?transit:FLIGHT_FEEL);
   const secondaryPose=world&&playerParams.get('posePolish')!=='0';
   const flightCanopies=world?createFlightCameraCanopies(scene):null;
   const cameraWood=world&&playerParams.get('branchCamera')==='1'&&navigationOptions?.raycastCameraWood?createCameraWoodProbe(navigationOptions.raycastCameraWood,navigationOptions.cameraWoodProximity):null;
@@ -1138,7 +1140,9 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
   let cameraYaw=homeYaw,cameraPitch=pitch;const previousEye=new Vector3(),yawQ=new Quaternion(),pitchQ=new Quaternion();
   const cameraCandidate=new Vector3(),chosenCamera=new Vector3(),canopyPoint=new Vector3(),cameraTransport=new Vector3();
   const harbourCamera=world&&playerParams.get('harbour')==='1';
-  const arm=followArm();
+  const line=harbourCamera&&harbourMix&&model?flightLine(model,art):undefined;
+  const arm=followArm(),actorPad=new Box3();
+  let leafPass=0;
   const previewEye=new Vector3(),previewLens=new Vector3(),crossTravel=new Vector3();
   const travel=new Vector3(),actualBoom=new Vector3();
   let anticipatoryLimit=12;
@@ -1177,7 +1181,7 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
       if(harbourCamera){
         cameraTransport.subVectors(eye,previousEye);
         travel.copy(cameraTransport);
-        if(cameraTransport.lengthSq()<4.84){
+        if(cameraTransport.lengthSq()<Math.max(4.84,3600*dt*dt)){
           // Carry horizontal travel with the player and damp small stair rises.
           const carry=.91+.085*liftFrame;
           cameraTransport.y*=(.18+.81*liftFrame)/carry;
@@ -1187,11 +1191,14 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
     }
     previousEye.copy(eye);cameraYaw=yaw;cameraPitch=pitch;
     const cruiseFrame=harbourCamera?clamp(reachFrame/1.55,0,1):world&&airborne?clamp(flightFeel.boom()/1.55,0,1):0;
-    const distance=harbourCamera?4.48+.16*liftFrame+(cityMobility?.62:.34)*reachFrame:world?4.48+(airborne?.16:0)+(cityMobility?.62:.34)*flightFeel.boom():(airborne?4.9:4.15);
+    const distance=line?4.48-.94*liftFrame+1.52*reachFrame:harbourCamera?4.48+.16*liftFrame+(cityMobility?.62:.34)*reachFrame:world?4.48+(airborne?.16:0)+(cityMobility?.62:.34)*flightFeel.boom():(airborne?4.9:4.15);
     navigation?.beginCameraFrame(eye);
     const actors=(navigationOptions?.getCameraColliders?.()??[]).filter(b=>b.distanceToPoint(eye)<distance+2);
     const shafts=cameraShafts?.prepare(eye)??[];searchHold=Math.max(0,searchHold-dt);
-    const canopyActive=!!((airborne||flightCameraAir)&&flightCanopies?.prepare(eye,17));
+    // Pass through transient leaves at speed. Solid geometry still uses clearance.
+    if(!camReady||!airborne)leafPass=0;
+    else if(harbourCamera&&dt>0)leafPass=travel.lengthSq()>100*dt*dt?.34:Math.max(0,leafPass-dt);
+    const canopyActive=leafPass<=0&&!!((airborne||flightCameraAir)&&flightCanopies?.prepare(eye,17));
     const insideCanopy=canopyActive&&flightCanopies!.inside(eye);
     const branchActive=!!(cameraWood&&(airborne||flightCameraAir)&&(navigationOptions?.cameraWoodNear?.(eye,12)??true));
     const clearance=(candidate:Vector3,hard=false)=>{
@@ -1218,7 +1225,8 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
       // separates the silhouette from the reticle. Leave close escape
       // shoulders scale-aware; never rotate the real aim to manufacture it.
       const offset=choice.side+Math.sign(choice.side)*cruiseFrame*(cityMobility?.61:.46)*choice.rear;
-      out.copy(eye).addScaledVector(lookRight,offset).addScaledVector(forward,-distance*choice.rear).addScaledVector(up,choice.raise+cruiseFrame*.19*choice.rear);
+      const rise=line?liftFrame*(-.19+.77*cruiseFrame):cruiseFrame*.19;
+      out.copy(eye).addScaledVector(lookRight,offset).addScaledVector(forward,-distance*choice.rear).addScaledVector(up,choice.raise+rise*choice.rear);
       if(insideCanopy)flightCanopies!.escape(eye,out,14);
       return out;
     };
@@ -1312,7 +1320,7 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
       anticipatoryLimit=Math.min(12,anticipatoryLimit+dt*5.4);
       actualBoom.subVectors(camera.position,eye);
       const span=actualBoom.length();
-      if(!activeAim&&!insideCanopy&&span>1.4&&travel.lengthSq()<4.84){
+      if(!activeAim&&!insideCanopy&&span>1.4&&travel.lengthSq()<Math.max(4.84,3600*dt*dt)){
        crossTravel.copy(travel).addScaledVector(actualBoom,-travel.dot(actualBoom)/(span*span));
        if(crossTravel.lengthSq()>.00052||Math.abs(travel.y)>.06){
         crossTravel.multiplyScalar(.24/dt).clampLength(0,3.75);
@@ -1374,11 +1382,11 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
     }
     // In rare AI overlap cases no rear corridor exists. Choose a free
     // shoulder-side camera endpoint instead of sitting inside enemy armor.
-    if(actors.some(b=>b.clone().expandByScalar(.17).containsPoint(camera.position))){
+    if(actors.some(b=>actorPad.copy(b).expandByScalar(.17).containsPoint(camera.position))){
       let found=false;
       for(const side of [1.35,-1.35,1.8,-1.8]){
         cameraCandidate.copy(eye).addScaledVector(lookRight,side).addScaledVector(forward,-.9);
-        if(actors.some(b=>b.clone().expandByScalar(.28).containsPoint(cameraCandidate)))continue;
+        if(actors.some(b=>actorPad.copy(b).expandByScalar(.28).containsPoint(cameraCandidate)))continue;
         const len=eye.distanceTo(cameraCandidate);
         const avail=canopyActive||harbourCamera?clearance(cameraCandidate):navigation?navigation.cameraDistance(eye,cameraCandidate,forward):len;
         if(avail<len-.08||(canopyActive&&flightCanopies!.inside(cameraCandidate)))continue;
@@ -1443,6 +1451,7 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
     worldLayer.apply(worldPose);
     if(worldGait)worldLayer.followThrough(castBody.pose,airborne);
     harbourMix?.finishHands();
+    if(worldPose.locomotion==='flight')line?.sight(c.weight);
     for(const {node,last,rate} of gaze){
       if(!gazeReady)last.copy(node.quaternion);
       else if(step>0){
@@ -1515,7 +1524,7 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
     const l=Math.hypot(x,z);if(l>1){x/=l;z/=l;}
     const fast=held.has('ShiftLeft')||held.has('ShiftRight');
     const manualLift=active?clamp(down('Space')-down('KeyC')+virtualY,-1,1):0;
-    const cityPlan=cityMobility&&airborne?cityFlightPlan(x,z,pitch,manualLift,worldCastState!=='idle',fast):null;
+    const cityPlan=cityMobility&&airborne?cityFlightPlan(x,z,pitch,manualLift,worldCastState!=='idle',fast,transit):null;
     const cruise=world&&airborne&&!cityPlan?cruiseCommand(z,pitch,manualLift,worldCastState!=='idle',fast):null;
     const flightForward=cruise?.forward??z,liftCommand=cityPlan?.lift??cruise?.lift??manualLift;
     dir.set(Math.sin(yaw)*flightForward+Math.cos(yaw)*x,0,-Math.cos(yaw)*flightForward+Math.sin(yaw)*x);
@@ -1531,10 +1540,11 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
         // Anticipatory braking uses a real source collider ray along the
         // proposed path, including climb/dive altitude. It caps only high
         // speed: the capsule can approach/slide at a deliberate low speed.
-        const reach=desired*desired/(2*CITY_FLIGHT_MOTION.brake)+1.45;
-        accelerationDelta.copy(planar);accelerationDelta.y=liftCommand*(fast?CITY_FLIGHT.boostedLift:CITY_FLIGHT.lift);accelerationDelta.normalize();
+        const brake=harbourCamera?80:CITY_FLIGHT_MOTION.brake;
+        const reach=desired*desired/(2*brake)+1.45;
+        accelerationDelta.copy(planar);accelerationDelta.y=liftCommand*(fast?transit.boostedLift:transit.lift);accelerationDelta.normalize();
         const ahead=navigation.ray(footProbe.copy(position).addScaledVector(up,.98),accelerationDelta,reach);
-        planar.clampLength(0,cityFlightSafeSpeed(desired,ahead));
+        planar.clampLength(0,cityFlightSafeSpeed(desired,ahead,brake));
       }
     }
     if(world&&worldGait&&!airborne&&onGround&&!dashTimer){
@@ -1703,6 +1713,10 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
         strafe:travelled>.001?clamp((actualMove.x*Math.cos(avatarYaw)-actualMove.z*Math.sin(avatarYaw))/travelled,-1,1):0,
         lateralAcceleration:flightDelta.x*Math.cos(avatarYaw)-flightDelta.z*Math.sin(avatarYaw),
         viewPitch:pitch,casting:worldCastState!=='idle',clearance,dt});
+      if(line){
+       if(onGround&&!airborne)line.clear();
+       else line.step(dt,actualSpeed,rise/Math.max(dt,.001),clearance,flightFeel.stats().flightBrakePose,worldCastState!=='idle',airborne)
+      }
       // Never leave any flight pitch/roll or offset under grounded IK.
       art.rotation.x=art.rotation.z=0;art.position.x=art.position.z=0;
     }
@@ -1779,7 +1793,7 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
       if(phrasing&&groundedStable&&!airborne&&!dashActive)art.position.x+=phrasing.shift;
       const strikePose=castBody.step(dt,worldCastProfile,worldCastState,castAge,actualSpeed,airborne,dashActive);
       art.position.y=-drop;
-      if(!groundedStable||airborne)flightFeel.pose(art);
+      if(!groundedStable||airborne)flightFeel.pose(art,line?.lean(airPose.flightPitch,airPose.flightBank));
       if(harbourMix){
         // Release the last planted stride's compression over the first
         // airborne frames. Never lag a support point or a cast impulse.
@@ -1856,8 +1870,8 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
     }
     if(cloakLayer&&dt>.001){
       cloakLayer.capture();cloakVelocity.copy(actualMove).multiplyScalar(1/dt);cloakVelocity.y=rise/dt;
-      cloakLayer.apply({velocity:cloakVelocity,flying:airborne,grounded:onGround&&!airborne,casting:worldCastState!=='idle',topSpeed:cityMobility?CITY_FLIGHT.boostSpeed:undefined,
-        airLoad:clothFlow?.pressure,crossFlow:clothFlow?.sweep,impact:clothFlow?.shock,
+      cloakLayer.apply({velocity:cloakVelocity,flying:airborne,grounded:onGround&&!airborne,casting:worldCastState!=='idle',topSpeed:cityMobility?transit.boostSpeed:undefined,
+        airLoad:clothFlow?.pressure,crossFlow:clothFlow?.sweep,impact:clothFlow?.shock,flightBrake:line?.brake,flightTrail:line?.trail,
         strideSway:secondaryPose?motionPhrasing.state.cloak-.014*responseRoll:0,hemPulse:secondaryPose?motionPhrasing.state.hem+responseHem:0,
         bank:art.rotation.z,turnRate:wrap(avatarYaw-headingBefore)/dt,dt});
     }
@@ -1894,7 +1908,7 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
     return hitDistance<distance?hitDistance:undefined;
   };
   const castOrigin=(out=new Vector3())=>rightHand?rightHand.getWorldPosition(out):out.copy(position).addScaledVector(up,1.38);
-  const reset=()=>{gazeReady=false;turnSide=travelArc=1;carryX=carryY=0;travelFilter.set(0,0,0);
+  const reset=()=>{line?.clear();gazeReady=false;turnSide=travelArc=1;carryX=carryY=0;travelFilter.set(0,0,0);
     clear();castBody.reset();cameraWood?.reset();cloakLayer?.reset();motionPhrasing.reset();flightFeel.reset();flightCameraAir=false;art.rotation.x=art.rotation.z=0;art.position.x=art.position.z=0;position.copy(home);velocity.set(0,0,0);previousResolvedFlight.set(0,0,0);airborne=false;onGround=navigation!==null||position.y<=.01;vertical=0;castTime=0;yaw=homeYaw;pitch=-.025;avatarYaw=homeAvatarYaw;root.rotation.y=avatarYaw;root.position.copy(position);camReady=false;shoulder=defaultShoulder;composition=ordinaryShoulder(defaultShoulder);searchHold=primaryClearTime=0;
     if(sandbox){dashTimer=0;dashCooldown=0;dashCount=0;dashCue=false;airJumps=1;jumpCue=null;viewMode='third';art.visible=true;lastSurface='unknown';}
     if(world){worldLayer?.restore();worldGait?.reset(true);groundedStable=true;groundGrace=0;runBlend=0;gaitDuty=ARMORED_GROUND.walkDuty;gaitLift=ARMORED_GROUND.walkLift;gaitDirection.set(0,0,0);gaitVelocity.set(0,0,0);gaitMoving=false;gaitEnter=0;gaitExit=0;gaitTravel=0;worldCastState='idle';worldCastProfile='mystic-bolt';castAge=0;worldPose=null;dashCatch=0;dashTrailDist=0;airTime=0;landRecovery=0;landStrength=0;locomotion='idle';measuredSpeed=0;}
@@ -1903,6 +1917,7 @@ export async function createPlayer(scene:Scene,camera:PerspectiveCamera,canvas:H
     updateCamera(getColliders(),1/60);};
   reset();
   function startSkyHover(at:Vector3){
+    line?.clear();
     position.copy(at);root.position.copy(at);
     velocity.set(0,0,0);vertical=0;onGround=false;groundedStable=false;groundGrace=0;
     if(!airborne)toggleFlight();

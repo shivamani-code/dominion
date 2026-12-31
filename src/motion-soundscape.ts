@@ -14,12 +14,12 @@ const hash=(str:string)=>{let h=2166136261;for(let i=0;i<str.length;i++)h=Math.i
 export function planSoundscape(m:SoundscapeMotion,l:BeamListener,cars:readonly MovingCarSoundSource[],retained:ReadonlySet<string>=new Set()):SoundscapePlan[]{
  if(!finite(l.position)||!finite(l.right))return [];
  const out:SoundscapePlan[]=[],duck=m.casting?.47:1;
- const speed=Number.isFinite(m.speed)&&Number.isFinite(m.vertical)?Math.min(27,Math.hypot(m.speed,m.vertical)):0;
+ const speed=Number.isFinite(m.speed)&&Number.isFinite(m.vertical)?Math.min(54,Math.hypot(m.speed,m.vertical)):0;
  const wet=clamp(m.wet??0);
  if(m.flying&&!m.grounded&&speed>.38){
-   const f=smooth((speed-.38)/13.5),gain=(.09*smooth((speed-.38)/2)+.64*f)*duck*(m.dash?.62:1);
+   const f=.58*smooth((speed-.38)/16)+.42*smooth((speed-16)/32),gain=(.09*smooth((speed-.38)/2)+.52*f)*duck*(m.dash?.62:1);
    const bank=clamp(m.bank??0,-.64,.64)*f,load=Math.abs(bank);
-   if(gain>.005)out.push({id:'airflow',kind:'wind',gain,pan:-bank*.48,cutoff:390+f*2700+480*load,rate:.86+f*.34+load*.084,variant:0});
+   if(gain>.005)out.push({id:'airflow',kind:'wind',gain,pan:-bank*.48,cutoff:420+f*3600+480*load,rate:.86+f*.34+load*.084,variant:0});
  }
  const nearby=cars.flatMap(c=>{
    if(!c.id||c.disabled||!finite(c.point)||!Number.isFinite(c.speed)||c.speed<.65)return [];
@@ -49,7 +49,7 @@ export function soundscapeLoop(kind:Kind,variant=0,sampleRate=SOUNDSCAPE_SAMPLE_
    // velocity-driven gain/filter controls how much of the cloth is audible.
    // No looping melody or duplicate cape voice, and still seam-crossfaded.
    if(wind){foldSpeed+=(6.2+gust*22-foldSpeed)*.003;foldPhase+=2*Math.PI*Math.max(2,foldSpeed)/sampleRate;fold=.969*fold+(w> .96?.032:0);}
-   const flutter=wind?Math.pow(Math.max(0,Math.sin(foldPhase)),5)*(.14+.26*fold)*(mid-low)*2.1:0;
+   const flutter=wind?Math.pow(Math.max(0,Math.sin(foldPhase)),5)*(.14+.26*fold)*(mid-low)*.35:0;
    const flow=wind?(low*1.9+(mid-low)*1.07+(w-mid)*.26+flutter)*(1.15+gust*4.5):slow*3.5+(low-slow)*1.42+(mid-low)*.66+(w-mid)*.125+grain*.22;
    // Soft limiting irregular noise, no periodic musical oscillator.
    a[i]=Math.tanh(flow*(wind?1.65:1.8))*.85;

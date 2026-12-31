@@ -43,9 +43,16 @@ export function createFlightCameraCanopies(root:Object3D){
     const v=instanceMatrix.elements;
     return v[0]*v[0]+v[1]*v[1]+v[2]*v[2]>.000025;
   };
-  const prepare=(eye:Vector3,range=17)=>{
+  // Static source bounds. Recheck live visibility and destruction every tick.
+ const localSet:typeof leaves=[],origin=new Vector3();
+ let extent=-1;
+ const prepare=(eye:Vector3,range=17)=>{
+   if(range>extent||origin.distanceToSquared(eye)>64){
+     origin.copy(eye);extent=range;localSet.length=0;
+     for(const item of leaves)if(item.bounds.distanceToPoint(eye)<=range+8)localSet.push(item);
+   }
     near.length=0;
-    for(const leaf of leaves)if(leaf.bounds.distanceToPoint(eye)<=range&&live(leaf))near.push(leaf);
+    for(const leaf of localSet)if(leaf.bounds.distanceToPoint(eye)<=range&&live(leaf))near.push(leaf);
     return near.length;
   };
   const inside=(point:Vector3)=>near.some(leaf=>leaf.bounds.containsPoint(point));
